@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hostel Snack Stock</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --low-bg: #fef3c7;
+      --low-text: #92400e;
+      --out-bg: #fee2e2;
+      --out-text: #991b1b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --accent: #3b82f6;
+        --ok-bg: #14532d;
+        --ok-text: #bbf7d0;
+        --low-bg: #78350f;
+        --low-text: #fde68a;
+        --out-bg: #7f1d1d;
+        --out-text: #fecaca;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .subtitle {
+      margin: 0.15rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    button.refresh-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.refresh-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    input[type="search"] {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .card.out {
+      opacity: 0.6;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin: 0;
+    }
+
+    .item-cat {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.low { background: var(--low-bg); color: var(--low-text); }
+    .badge.out { background: var(--out-bg); color: var(--out-text); }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: auto;
+    }
+
+    .sell-price {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .mrp {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem 1rem;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Hostel Snack Stock</h1>
+        <p class="subtitle">Check what's available before coming over</p>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" type="button">Refresh</button>
+    </header>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Search chips, noodles, drinks..." aria-label="Search snacks">
+      <div class="chips" id="categoryChips" role="group" aria-label="Filter by category"></div>
+    </div>
+
+    <div class="status-bar" id="statusBar">Loading stock...</div>
+    <main class="grid" id="snackGrid"></main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://uqamaphircxrxptbmbhr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_EDUNSKOLBsr6WHHcxQ7big_QcTm_Qid";
+
+    let allSnacks = [];
+    let selectedCategory = "All";
+    let searchQuery = "";
+
+    const snackGrid = document.getElementById("snackGrid");
+    const categoryChips = document.getElementById("categoryChips");
+    const statusBar = document.getElementById("statusBar");
+    const searchInput = document.getElementById("searchInput");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function formatPrice(value) {
+      const num = Number(value);
+      return Number.isInteger(num) ? `₹${num}` : `₹${num.toFixed(2)}`;
+    }
+
+    function renderCategories() {
+      const categories = ["All", ...new Set(allSnacks.map(s => s.category || "Snacks"))];
+      categoryChips.replaceChildren();
+      for (const cat of categories) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = cat === selectedCategory ? "chip active" : "chip";
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderGrid();
+        });
+        categoryChips.appendChild(btn);
+      }
+    }
+
+    function renderGrid() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = allSnacks.filter(item => {
+        const catMatch = selectedCategory === "All" || (item.category || "Snacks") === selectedCategory;
+        const textMatch = !q || item.name.toLowerCase().includes(q) || (item.category || "").toLowerCase().includes(q);
+        return catMatch && textMatch;
+      });
+
+      snackGrid.replaceChildren();
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = allSnacks.length === 0 ? "No snacks added yet." : "No matching snacks found.";
+        snackGrid.appendChild(empty);
+        return;
+      }
+
+      for (const item of filtered) {
+        const card = document.createElement("article");
+        card.className = item.quantity <= 0 ? "card out" : "card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const titleWrap = document.createElement("div");
+        const name = document.createElement("h2");
+        name.className = "item-name";
+        name.textContent = item.name;
+        const cat = document.createElement("div");
+        cat.className = "item-cat";
+        cat.textContent = item.category || "Snacks";
+        titleWrap.append(name, cat);
+
+        const badge = document.createElement("span");
+        if (item.quantity <= 0) {
+          badge.className = "badge out";
+          badge.textContent = "Out of stock";
+        } else if (item.quantity <= 2) {
+          badge.className = "badge low";
+          badge.textContent = `${item.quantity} left`;
+        } else {
+          badge.className = "badge ok";
+          badge.textContent = `${item.quantity} left`;
+        }
+
+        top.append(titleWrap, badge);
+
+        const priceRow = document.createElement("div");
+        priceRow.className = "price-row";
+
+        const sell = document.createElement("span");
+        sell.className = "sell-price";
+        sell.textContent = formatPrice(item.sell_price);
+        priceRow.appendChild(sell);
+
+        if (Number(item.mrp) > Number(item.sell_price)) {
+          const mrp = document.createElement("span");
+          mrp.className = "mrp";
+          mrp.textContent = formatPrice(item.mrp);
+          priceRow.appendChild(mrp);
+        }
+
+        card.append(top, priceRow);
+        snackGrid.appendChild(card);
+      }
+    }
+
+    async function loadSnacks() {
+      refreshBtn.disabled = true;
+      statusBar.textContent = "Refreshing...";
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/snacks?select=id,name,category,quantity,sell_price,mrp,updated_at&order=quantity.desc,name.asc`;
+        const res = await fetch(url, {
+          headers: {
+            apikey: SUPABASE_KEY
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allSnacks = await res.json();
+        const availableCount = allSnacks.filter(s => s.quantity > 0).length;
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        statusBar.textContent = `${availableCount} of ${allSnacks.length} items in stock • Updated ${now}`;
+        renderCategories();
+        renderGrid();
+      } catch (err) {
+        statusBar.textContent = `Could not load stock (${err.message})`;
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+    refreshBtn.addEventListener("click", loadSnacks);
+
+    loadSnacks();
+  </script>
+</body>
+</html>

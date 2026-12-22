@@ -1,8 +1,11 @@
 package com.stock.hostel
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -253,7 +257,11 @@ private fun StockScreen(
                                 val updated = snack.copy(quantity = nextQty)
                                 snacks = snacks.map { if (it.id == snack.id) updated else it }
                                 scope.launch {
-                                    supabase.updateSnack(updated).onFailure {
+                                    supabase.updateSnack(updated).onSuccess {
+                                        if (delta < 0) {
+                                            supabase.recordSale(snack, -delta)
+                                        }
+                                    }.onFailure {
                                         snackbarHostState.showSnackbar(it.message ?: "Update failed")
                                         reload()
                                     }
@@ -277,6 +285,7 @@ private fun StockScreen(
     if (showAddDialog) {
         SnackFormDialog(
             initial = null,
+            supabase = supabase,
             onDismiss = { showAddDialog = false },
             onSave = { newSnack ->
                 showAddDialog = false
@@ -292,6 +301,7 @@ private fun StockScreen(
     editingSnack?.let { target ->
         SnackFormDialog(
             initial = target,
+            supabase = supabase,
             onDismiss = { editingSnack = null },
             onSave = { updated ->
                 editingSnack = null
@@ -389,6 +399,7 @@ private fun SnackCard(
 @Composable
 private fun SnackFormDialog(
     initial: Snack?,
+    supabase: SupabaseClient,
     onDismiss: () -> Unit,
     onSave: (Snack) -> Unit
 ) {
@@ -398,6 +409,30 @@ private fun SnackFormDialog(
     var buyPrice by remember { mutableStateOf(initial?.buyPrice?.toString() ?: "") }
     var sellPrice by remember { mutableStateOf(initial?.sellPrice?.toString() ?: "") }
     var mrp by remember { mutableStateOf(initial?.mrp?.toString() ?: "") }
+    var imageUrl by remember { mutableStateOf(initial?.imageUrl.orEmpty()) }
+    var photoStatus by remember { mutableStateOf<String?>(null) }
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                photoStatus = "Uploading..."
+                val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                if (bytes == null) {
+                    photoStatus = "Could not read file"
+                    return@launch
+                }
+                supabase.uploadSnackImage(bytes, mime)
+                    .onSuccess {
+                        imageUrl = it
+                        photoStatus = "Uploaded!"
+                    }
+                    .onFailure { photoStatus = it.message }
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -439,6 +474,36 @@ private fun SnackFormDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                OutlinedTextField(
+                    value = imageUrl,
+                    onValueChange = { imageUrl = it },
+                    label = { Text("Image URL (optional)") },
+                    singleLine = true
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            if (name.isNotBlank()) {
+                                scope.launch {
+                                    photoStatus = "Searching..."
+                                    supabase.searchOpenFoodFactsImage(name)
+                                        .onSuccess { found ->
+                                            if (found != null) {
+                                                imageUrl = found
+                                                photoStatus = "Photo found!"
+                                            } else {
+                                                photoStatus = "No photo found"
+                                            }
+                                        }
+                                        .onFailure { photoStatus = it.message }
+                                }
+                            }
+                        },
+                        enabled = name.isNotBlank()
+                    ) { Text("Find Photo") }
+                    OutlinedButton(onClick = { picker.launch("image/*") }) { Text("Upload") }
+                }
+                photoStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
@@ -453,7 +518,8 @@ private fun SnackFormDialog(
                             quantity = quantity.toIntOrNull() ?: 0,
                             buyPrice = buyPrice.toDoubleOrNull() ?: 0.0,
                             sellPrice = sell,
-                            mrp = mrp.toDoubleOrNull() ?: sell
+                            mrp = mrp.toDoubleOrNull() ?: sell,
+                            imageUrl = imageUrl.trim().ifEmpty { null }
                         )
                     )
                 },

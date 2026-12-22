@@ -18,9 +18,18 @@
       --pill-text: #57534e;
       --accent: #18181b;
       --accent-text: #ffffff;
-      --ok: #15803d;
-      --low: #b45309;
-      --out: #b91c1c;
+      --ok: #14532d;
+      --ok-bg: #dcfce7;
+      --ok-dot: #16a34a;
+      --low: #78350f;
+      --low-bg: #fef3c7;
+      --low-dot: #d97706;
+      --out: #7f1d1d;
+      --out-bg: #fee2e2;
+      --out-dot: #dc2626;
+      --bar-rev: #2563eb;
+      --bar-cost: #d97706;
+      --bar-profit: #16a34a;
     }
 
     :root[data-theme="dark"] {
@@ -35,9 +44,18 @@
       --pill-text: #d4d4d8;
       --accent: #f4f4f5;
       --accent-text: #09090b;
-      --ok: #4ade80;
-      --low: #fbbf24;
-      --out: #f87171;
+      --ok: #ecfdf5;
+      --ok-bg: #065f46;
+      --ok-dot: #34d399;
+      --low: #fef3c7;
+      --low-bg: #78350f;
+      --low-dot: #fbbf24;
+      --out: #fee2e2;
+      --out-bg: #7f1d1d;
+      --out-dot: #f87171;
+      --bar-rev: #60a5fa;
+      --bar-cost: #fbbf24;
+      --bar-profit: #4ade80;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -53,9 +71,18 @@
         --pill-text: #d4d4d8;
         --accent: #f4f4f5;
         --accent-text: #09090b;
-        --ok: #4ade80;
-        --low: #fbbf24;
-        --out: #f87171;
+        --ok: #ecfdf5;
+        --ok-bg: #065f46;
+        --ok-dot: #34d399;
+        --low: #fef3c7;
+        --low-bg: #78350f;
+        --low-dot: #fbbf24;
+        --out: #fee2e2;
+        --out-bg: #7f1d1d;
+        --out-dot: #f87171;
+        --bar-rev: #60a5fa;
+        --bar-cost: #fbbf24;
+        --bar-profit: #4ade80;
       }
     }
 
@@ -80,7 +107,7 @@
     }
 
     .topbar-inner {
-      max-width: 1000px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 1rem 1.15rem 0.9rem;
       display: flex;
@@ -114,49 +141,31 @@
       gap: 0.45rem;
     }
 
-    .icon-btn {
+    .icon-btn, .pill-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
+      gap: 0.4rem;
       height: 34px;
       border-radius: 999px;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       cursor: pointer;
-      font-size: 0.95rem;
-      transition: border-color 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--muted);
-    }
-
-    .refresh-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
       font-size: 0.8rem;
       font-weight: 600;
-      padding: 0.45rem 0.85rem;
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      cursor: pointer;
       transition: border-color 0.15s ease;
     }
 
-    .refresh-btn:hover {
-      border-color: var(--muted);
-    }
+    .icon-btn { width: 34px; font-size: 0.95rem; }
+    .pill-btn { padding: 0 0.85rem; }
+    .icon-btn:hover, .pill-btn:hover { border-color: var(--muted); }
 
     .dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--ok);
+      background: var(--ok-dot);
     }
 
     .controls {
@@ -166,24 +175,26 @@
       align-items: center;
     }
 
-    .search-wrap {
-      flex: 1 1 220px;
-    }
+    .search-wrap { flex: 1 1 220px; }
 
-    input[type="search"] {
+    input[type="search"], input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], input[type="date"] {
       width: 100%;
-      padding: 0.6rem 0.9rem;
-      border-radius: 0.75rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: 0.7rem;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
     }
 
-    input[type="search"]:focus {
-      border-color: var(--muted);
+    input[type="date"] {
+      width: auto;
+      padding: 0.38rem 0.65rem;
+      font-size: 0.8rem;
     }
+
+    input:focus { border-color: var(--muted); }
 
     .chips {
       display: flex;
@@ -213,9 +224,288 @@
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 1.15rem;
+    }
+
+    .admin-toolbar {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .admin-toolbar.visible { display: flex; }
+
+    .main-tabs {
+      display: inline-flex;
+      background: var(--tile);
+      padding: 0.28rem;
+      border-radius: 999px;
+      gap: 0.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .main-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.55rem 1.35rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .main-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .period-tabs {
+      display: inline-flex;
+      background: var(--tile);
+      padding: 0.22rem;
+      border-radius: 999px;
+      gap: 0.15rem;
+    }
+
+    .period-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.34rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .period-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .sales-view {
+      display: none;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .sales-view.visible { display: grid; }
+
+    @media (min-width: 820px) {
+      .sales-view.visible {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.15rem;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .admin-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .history-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tx-header, .tx-row {
+      display: grid;
+      grid-template-columns: 1fr 48px 72px 58px;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tx-header {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 0 0.65rem 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sales-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .tx-row {
+      font-size: 0.86rem;
+      padding: 0.55rem 0.65rem;
+      background: var(--tile);
+      border-radius: 0.75rem;
+    }
+
+    .tx-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sale-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .money-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .money-box {
+      background: var(--tile);
+      border-radius: 0.85rem;
+      padding: 0.75rem 0.85rem;
+      border-left: 3px solid var(--border);
+    }
+
+    .money-box.rev { border-left-color: var(--bar-rev); }
+    .money-box.cost { border-left-color: var(--bar-cost); }
+    .money-box.profit { border-left-color: var(--bar-profit); }
+
+    .money-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .money-box strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 750;
+      margin-top: 0.18rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .money-box.profit strong { color: var(--bar-profit); }
+
+    .volume-row {
+      display: flex;
+      gap: 1.25rem;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .volume-row strong {
+      color: var(--text);
+      margin-left: 0.3rem;
+    }
+
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-top: 0.25rem;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 72px;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: var(--tile);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .plot-svg {
+      width: 100%;
+      height: 170px;
+      display: block;
+    }
+
+    .plot-legend {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 0.65rem;
+      padding: 0.52rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--out-dot);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.32rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .status-bar {
@@ -253,24 +543,29 @@
       border-color: var(--muted);
     }
 
-    .card.out {
-      opacity: 0.55;
-    }
+    .card.out { opacity: 0.58; }
 
     .thumb {
       position: relative;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 1 / 1;
+      width: 100%;
       border-radius: 0.85rem;
       background: var(--tile);
       display: grid;
       place-items: center;
-      font-size: 3.1rem;
+      font-size: 3.2rem;
+      overflow: hidden;
       user-select: none;
     }
 
-    .thumb.out {
-      filter: grayscale(1);
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
+
+    .thumb.out { filter: grayscale(1); }
 
     .save-tag {
       position: absolute;
@@ -288,7 +583,7 @@
     .card-body {
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.5rem;
       padding: 0 0.2rem 0.2rem;
       flex: 1;
     }
@@ -307,7 +602,7 @@
     }
 
     .sell-price {
-      font-size: 1.18rem;
+      font-size: 1.2rem;
       font-weight: 750;
       letter-spacing: -0.02em;
     }
@@ -340,30 +635,66 @@
       overflow: hidden;
     }
 
-    .stock-line {
+    .stock-sell-row {
       margin-top: auto;
-      padding-top: 0.2rem;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 0.4rem;
-      font-size: 0.78rem;
-      font-weight: 600;
+      gap: 0.5rem;
+    }
+
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.55rem;
+      font-size: 0.82rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
     }
 
     .stock-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
     }
 
-    .stock-line.ok { color: var(--ok); }
-    .stock-line.ok .stock-dot { background: var(--ok); }
+    .stock-badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .stock-badge.ok .stock-dot { background: var(--ok-dot); }
+    .stock-badge.low { background: var(--low-bg); color: var(--low); }
+    .stock-badge.low .stock-dot { background: var(--low-dot); }
+    .stock-badge.out { background: var(--out-bg); color: var(--out); }
+    .stock-badge.out .stock-dot { background: var(--out-dot); }
 
-    .stock-line.low { color: var(--low); }
-    .stock-line.low .stock-dot { background: var(--low); }
+    .sell-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 0.65rem;
+      padding: 0.45rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
 
-    .stock-line.out { color: var(--out); }
-    .stock-line.out .stock-dot { background: var(--out); }
+    .sell-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .card-admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-admin-actions button {
+      padding: 0.28rem 0.55rem;
+      font-size: 0.75rem;
+    }
 
     .empty {
       grid-column: 1 / -1;
@@ -373,6 +704,90 @@
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: 1.15rem;
+    }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 1.15rem;
+      background: var(--surface);
+      color: var(--text);
+      padding: 1.25rem;
+      width: min(440px, 92vw);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.15rem;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .qty-stepper button {
+      width: 40px;
+      height: 40px;
+      font-size: 1.15rem;
+      padding: 0;
+    }
+
+    .qty-stepper input {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .img-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+
+    .upload-status {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .error-text {
+      color: var(--out-dot);
+      font-size: 0.8rem;
+      margin: 0;
     }
   </style>
 </head>
@@ -386,7 +801,8 @@
         </div>
         <div class="header-actions">
           <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark or light mode" title="Toggle theme">🌙</button>
-          <button class="refresh-btn" id="refreshBtn" type="button">
+          <button class="pill-btn" id="adminBtn" type="button">Admin</button>
+          <button class="pill-btn" id="refreshBtn" type="button">
             <span class="dot"></span>
             <span id="refreshLabel">Refresh</span>
           </button>
@@ -403,13 +819,167 @@
   </header>
 
   <main class="container">
-    <div class="status-bar" id="statusBar">Loading live inventory...</div>
-    <section class="grid" id="snackGrid"></section>
+    <section class="admin-toolbar" id="adminToolbar">
+      <div class="main-tabs" id="adminViewTabs" role="group" aria-label="Admin section">
+        <button class="main-tab active" data-view="stock" type="button">Stock</button>
+        <button class="main-tab" data-view="sales" type="button">Sales</button>
+      </div>
+      <button class="btn-primary" id="addSnackBtn" type="button">+ Add Snack</button>
+    </section>
+
+    <section class="sales-view" id="salesView">
+      <div class="panel-card">
+        <div class="admin-top">
+          <strong style="font-size:1.05rem;">Transaction History</strong>
+          <div class="history-controls">
+            <button class="icon-btn" id="prevDayBtn" type="button" aria-label="Previous day" title="Previous day">&lt;</button>
+            <input type="date" id="historyDate" aria-label="Filter by date">
+            <button class="icon-btn" id="nextDayBtn" type="button" aria-label="Next day" title="Next day">&gt;</button>
+            <button class="btn-secondary" id="allDatesBtn" type="button">All</button>
+            <button class="btn-danger" id="clearDayBtn" type="button">Clear Day</button>
+          </div>
+        </div>
+        <div class="tx-header">
+          <span>Product</span>
+          <span class="tx-num">Qty</span>
+          <span class="tx-num">Amount</span>
+          <span class="tx-num">Action</span>
+        </div>
+        <div class="sales-list" id="salesList"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="admin-top">
+          <strong style="font-size:1.05rem;">Revenue & Cost</strong>
+          <div class="period-tabs" id="periodTabs" role="group" aria-label="Stats period">
+            <button class="period-tab active" data-period="today" type="button">Today</button>
+            <button class="period-tab" data-period="week" type="button">7D</button>
+            <button class="period-tab" data-period="month" type="button">Monthly</button>
+            <button class="period-tab" data-period="all" type="button">All</button>
+          </div>
+        </div>
+
+        <div class="money-grid">
+          <div class="money-box rev"><span>Revenue</span><strong id="statRevenue">₹0</strong></div>
+          <div class="money-box cost"><span>Cost</span><strong id="statCost">₹0</strong></div>
+          <div class="money-box profit"><span>Profit</span><strong id="statEarnedProfit">₹0</strong></div>
+        </div>
+
+        <div class="volume-row">
+          <div>Units Sold:<strong id="statSold">0</strong></div>
+          <div>Stock Value:<strong id="statValue">₹0</strong></div>
+        </div>
+
+        <div class="admin-top">
+          <span class="sale-meta" style="font-weight:600;">Visual Breakdown</span>
+          <div class="period-tabs" id="chartTypeTabs" role="group" aria-label="Chart view">
+            <button class="period-tab active" data-chart="bars" type="button">Bars</button>
+            <button class="period-tab" data-chart="plot" type="button">Plot</button>
+          </div>
+        </div>
+
+        <div class="chart-box" id="revenueChart"></div>
+      </div>
+    </section>
+
+    <div id="stockView">
+      <div class="status-bar" id="statusBar">Loading live inventory...</div>
+      <section class="grid" id="snackGrid"></section>
+    </div>
   </main>
+
+  <dialog id="loginDialog">
+    <form id="loginForm" class="form-grid">
+      <h2>Admin Sign In</h2>
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required autocomplete="current-password">
+      </div>
+      <p class="error-text" id="loginError"></p>
+      <div class="dialog-actions">
+        <button class="btn-secondary" type="button" id="loginCancel">Cancel</button>
+        <button class="btn-primary" type="submit" id="loginSubmit">Sign In</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="sellDialog">
+    <form id="sellForm" class="form-grid">
+      <h2 id="sellTitle">Sell Snack</h2>
+      <div class="sale-meta" id="sellMeta"></div>
+      <div class="field">
+        <label for="sellQty">Quantity Sold</label>
+        <div class="qty-stepper">
+          <button class="btn-secondary" type="button" id="sellMinus">-</button>
+          <input id="sellQty" type="number" min="1" value="1" required>
+          <button class="btn-secondary" type="button" id="sellPlus">+</button>
+        </div>
+      </div>
+      <strong id="sellTotal" style="font-size:1.05rem;"></strong>
+      <p class="error-text" id="sellError"></p>
+      <div class="dialog-actions">
+        <button class="btn-secondary" type="button" id="sellCancel">Cancel</button>
+        <button class="btn-primary" type="submit" id="sellConfirm">Confirm Sale</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="snackDialog">
+    <form id="snackForm" class="form-grid">
+      <h2 id="snackDialogTitle">Add Snack</h2>
+      <div class="field">
+        <label for="fName">Name</label>
+        <input id="fName" type="text" required placeholder="e.g. Maggi 2-Min Noodles">
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="fCategory">Category</label>
+          <input id="fCategory" type="text" value="Snacks">
+        </div>
+        <div class="field">
+          <label for="fQuantity">Qty</label>
+          <input id="fQuantity" type="number" min="0" value="1" required>
+        </div>
+        <div class="field">
+          <label for="fBuy">Buy ₹</label>
+          <input id="fBuy" type="number" step="0.01" min="0" value="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="fSell">Sell ₹</label>
+          <input id="fSell" type="number" step="0.01" min="0" required>
+        </div>
+        <div class="field">
+          <label for="fMrp">MRP ₹</label>
+          <input id="fMrp" type="number" step="0.01" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fImageUrl">Image URL (optional)</label>
+        <input id="fImageUrl" type="url" placeholder="https://...">
+        <div class="img-tools">
+          <button class="btn-secondary" type="button" id="uploadPhotoBtn">Upload Photo</button>
+          <span class="upload-status" id="uploadStatus"></span>
+          <input id="fileInput" type="file" accept="image/*" hidden>
+        </div>
+      </div>
+      <p class="error-text" id="snackError"></p>
+      <div class="dialog-actions">
+        <button class="btn-secondary" type="button" id="snackCancel">Cancel</button>
+        <button class="btn-primary" type="submit" id="snackSubmit">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     const SUPABASE_URL = "https://uqamaphircxrxptbmbhr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_EDUNSKOLBsr6WHHcxQ7big_QcTm_Qid";
+    const STORAGE_BUCKET = "snack-images";
 
     const CATEGORY_ICONS = {
       Noodles: "🍜",
@@ -421,8 +991,15 @@
     };
 
     let allSnacks = [];
+    let allSales = [];
     let selectedCategory = "All";
+    let selectedPeriod = "today";
+    let chartType = "bars";
+    let adminView = "stock";
     let searchQuery = "";
+    let editingId = null;
+    let sellingItem = null;
+    const pendingSyncTimers = new Map();
 
     const snackGrid = document.getElementById("snackGrid");
     const categoryChips = document.getElementById("categoryChips");
@@ -431,6 +1008,35 @@
     const refreshBtn = document.getElementById("refreshBtn");
     const refreshLabel = document.getElementById("refreshLabel");
     const themeBtn = document.getElementById("themeBtn");
+    const adminBtn = document.getElementById("adminBtn");
+    const adminToolbar = document.getElementById("adminToolbar");
+    const salesView = document.getElementById("salesView");
+    const stockView = document.getElementById("stockView");
+    const salesList = document.getElementById("salesList");
+    const revenueChart = document.getElementById("revenueChart");
+    const historyDate = document.getElementById("historyDate");
+    const clearDayBtn = document.getElementById("clearDayBtn");
+    const loginDialog = document.getElementById("loginDialog");
+    const sellDialog = document.getElementById("sellDialog");
+    const snackDialog = document.getElementById("snackDialog");
+    const uploadStatus = document.getElementById("uploadStatus");
+
+    function toLocalDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    historyDate.value = toLocalDateStr(new Date());
+
+    function getToken() {
+      return localStorage.getItem("nightbite_token");
+    }
+
+    function isAdmin() {
+      return Boolean(getToken());
+    }
 
     function getEffectiveTheme() {
       const saved = localStorage.getItem("nightbite_theme");
@@ -448,13 +1054,315 @@
       localStorage.setItem("nightbite_theme", next);
       applyTheme(next);
     });
-
     applyTheme(getEffectiveTheme());
 
     function formatPrice(value) {
       const num = Number(value);
       return Number.isInteger(num) ? `₹${num}` : `₹${num.toFixed(2)}`;
     }
+
+    function filterSalesByPeriod(sales) {
+      if (selectedPeriod === "all") return sales;
+      const now = new Date();
+      let start;
+      if (selectedPeriod === "today") {
+        start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      } else if (selectedPeriod === "week") {
+        start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      } else {
+        start = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+      return sales.filter(s => new Date(s.sold_at) >= start);
+    }
+
+    function renderBarsChart(revenue, cost, profit) {
+      const maxVal = Math.max(revenue, cost, profit, 1);
+      const rows = [
+        { label: "Revenue", val: revenue, color: "var(--bar-rev)" },
+        { label: "Cost", val: cost, color: "var(--bar-cost)" },
+        { label: "Profit", val: Math.max(0, profit), color: "var(--bar-profit)" }
+      ];
+      revenueChart.replaceChildren();
+      for (const r of rows) {
+        const row = document.createElement("div");
+        row.className = "chart-row";
+        const lbl = document.createElement("span");
+        lbl.textContent = r.label;
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = `${Math.round((r.val / maxVal) * 100)}%`;
+        fill.style.background = r.color;
+        track.appendChild(fill);
+        const val = document.createElement("span");
+        val.style.textAlign = "right";
+        val.textContent = formatPrice(r.val);
+        row.append(lbl, track, val);
+        revenueChart.appendChild(row);
+      }
+    }
+
+    function renderPlotChart(periodSales) {
+      revenueChart.replaceChildren();
+      const buckets = new Map();
+
+      if (selectedPeriod === "today") {
+        const nowHour = new Date().getHours();
+        const startHour = Math.max(0, Math.min(nowHour - 5, 18));
+        for (let h = startHour; h <= nowHour; h++) {
+          const label = `${String(h).padStart(2, "0")}:00`;
+          buckets.set(label, { rev: 0, cost: 0, profit: 0 });
+        }
+        for (const s of periodSales) {
+          const d = new Date(s.sold_at);
+          const label = `${String(d.getHours()).padStart(2, "0")}:00`;
+          const cur = buckets.get(label) || { rev: 0, cost: 0, profit: 0 };
+          const q = Number(s.quantity);
+          const r = q * Number(s.sell_price);
+          const c = q * Number(s.buy_price || 0);
+          cur.rev += r;
+          cur.cost += c;
+          cur.profit += (r - c);
+          buckets.set(label, cur);
+        }
+      } else {
+        const days = selectedPeriod === "week" ? 7 : selectedPeriod === "month" ? new Date().getDate() : 7;
+        if (selectedPeriod !== "all") {
+          const now = new Date();
+          for (let i = days - 1; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            buckets.set(toLocalDateStr(d), { rev: 0, cost: 0, profit: 0 });
+          }
+        }
+        for (const s of [...periodSales].reverse()) {
+          const day = toLocalDateStr(new Date(s.sold_at));
+          const cur = buckets.get(day) || { rev: 0, cost: 0, profit: 0 };
+          const q = Number(s.quantity);
+          const r = q * Number(s.sell_price);
+          const c = q * Number(s.buy_price || 0);
+          cur.rev += r;
+          cur.cost += c;
+          cur.profit += (r - c);
+          buckets.set(day, cur);
+        }
+      }
+
+      const entries = [...buckets.entries()].sort(([a], [b]) => a.localeCompare(b));
+      if (entries.length === 1) {
+        entries.unshift(["Start", { rev: 0, cost: 0, profit: 0 }]);
+      }
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "sale-meta";
+        empty.textContent = "No sales data to plot in this period.";
+        revenueChart.appendChild(empty);
+        return;
+      }
+
+      const w = 420;
+      const h = 150;
+      const pad = 22;
+      const maxY = Math.max(...entries.map(([, v]) => Math.max(v.rev, v.cost, v.profit)), 1);
+      const xAt = i => pad + (i * (w - pad * 2)) / (entries.length - 1);
+      const yAt = v => h - pad - ((v / maxY) * (h - pad * 2));
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("class", "plot-svg");
+
+      for (let g = 0; g <= 2; g++) {
+        const y = pad + (g * (h - pad * 2)) / 2;
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", pad);
+        line.setAttribute("x2", w - pad);
+        line.setAttribute("y1", y);
+        line.setAttribute("y2", y);
+        line.setAttribute("stroke", "var(--border)");
+        line.setAttribute("stroke-dasharray", "3 3");
+        svg.appendChild(line);
+      }
+
+      const series = [
+        { key: "rev", color: "var(--bar-rev)" },
+        { key: "cost", color: "var(--bar-cost)" },
+        { key: "profit", color: "var(--bar-profit)" }
+      ];
+
+      for (const ser of series) {
+        const pts = entries.map(([, v], i) => `${xAt(i)},${yAt(Math.max(0, v[ser.key]))}`).join(" ");
+        const poly = document.createElementNS(svgNS, "polyline");
+        poly.setAttribute("fill", "none");
+        poly.setAttribute("stroke", ser.color);
+        poly.setAttribute("stroke-width", "2.5");
+        poly.setAttribute("stroke-linecap", "round");
+        poly.setAttribute("stroke-linejoin", "round");
+        poly.setAttribute("points", pts);
+        svg.appendChild(poly);
+
+        entries.forEach(([label, v], i) => {
+          const c = document.createElementNS(svgNS, "circle");
+          c.setAttribute("cx", xAt(i));
+          c.setAttribute("cy", yAt(Math.max(0, v[ser.key])));
+          c.setAttribute("r", "3.5");
+          c.setAttribute("fill", ser.color);
+          const title = document.createElementNS(svgNS, "title");
+          title.textContent = `${label}: ${formatPrice(v[ser.key])}`;
+          c.appendChild(title);
+          svg.appendChild(c);
+        });
+      }
+
+      const legend = document.createElement("div");
+      legend.className = "plot-legend";
+      for (const [label, color] of [["Revenue", "var(--bar-rev)"], ["Cost", "var(--bar-cost)"], ["Profit", "var(--bar-profit)"]]) {
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        const dot = document.createElement("span");
+        dot.className = "legend-dot";
+        dot.style.background = color;
+        item.append(dot, document.createTextNode(label));
+        legend.appendChild(item);
+      }
+
+      revenueChart.append(svg, legend);
+    }
+
+    function renderTransactionHistory() {
+      const chosenDate = historyDate.value;
+      const filteredHistory = chosenDate
+        ? allSales.filter(s => toLocalDateStr(new Date(s.sold_at)) === chosenDate)
+        : allSales;
+
+      clearDayBtn.disabled = !chosenDate || filteredHistory.length === 0;
+      salesList.replaceChildren();
+
+      if (filteredHistory.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "sale-meta";
+        empty.style.padding = "0.75rem 0";
+        empty.textContent = chosenDate ? `No sales on ${chosenDate}.` : "No sales recorded yet.";
+        salesList.appendChild(empty);
+        return;
+      }
+
+      for (const sale of filteredHistory.slice(0, 30)) {
+        const row = document.createElement("div");
+        row.className = "tx-row";
+
+        const prod = document.createElement("div");
+        const name = document.createElement("div");
+        name.style.fontWeight = "600";
+        name.textContent = sale.snack_name;
+        const time = document.createElement("div");
+        time.className = "sale-meta";
+        time.textContent = new Date(sale.sold_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+        prod.append(name, time);
+
+        const qty = document.createElement("span");
+        qty.className = "tx-num";
+        qty.textContent = `×${sale.quantity}`;
+
+        const amt = document.createElement("strong");
+        amt.className = "tx-num";
+        amt.textContent = formatPrice(Number(sale.quantity) * Number(sale.sell_price));
+
+        const undoBtn = document.createElement("button");
+        undoBtn.className = "btn-danger";
+        undoBtn.type = "button";
+        undoBtn.textContent = "Undo";
+        undoBtn.onclick = () => undoSale(sale);
+
+        row.append(prod, qty, amt, undoBtn);
+        salesList.appendChild(row);
+      }
+    }
+
+    function updateAdminUI() {
+      const signedIn = isAdmin();
+      if (!signedIn) adminView = "stock";
+      adminToolbar.classList.toggle("visible", signedIn);
+      salesView.classList.toggle("visible", signedIn && adminView === "sales");
+      stockView.style.display = (signedIn && adminView === "sales") ? "none" : "block";
+      adminBtn.textContent = signedIn ? "Sign Out" : "Admin";
+
+      if (signedIn) {
+        const value = allSnacks.reduce((sum, s) => sum + Number(s.quantity) * Number(s.sell_price), 0);
+        const periodSales = filterSalesByPeriod(allSales);
+        const soldCount = periodSales.reduce((sum, s) => sum + Number(s.quantity), 0);
+        const revenue = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.sell_price), 0);
+        const cost = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.buy_price || 0), 0);
+        const earnedProfit = revenue - cost;
+
+        document.getElementById("statRevenue").textContent = formatPrice(revenue);
+        document.getElementById("statCost").textContent = formatPrice(cost);
+        document.getElementById("statEarnedProfit").textContent = formatPrice(earnedProfit);
+        document.getElementById("statSold").textContent = soldCount;
+        document.getElementById("statValue").textContent = formatPrice(value);
+
+        if (chartType === "bars") {
+          renderBarsChart(revenue, cost, earnedProfit);
+        } else {
+          renderPlotChart(periodSales);
+        }
+        renderTransactionHistory();
+      }
+    }
+
+    document.querySelectorAll("#adminViewTabs .main-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        adminView = btn.dataset.view;
+        document.querySelectorAll("#adminViewTabs .main-tab").forEach(b => b.classList.toggle("active", b === btn));
+        updateAdminUI();
+      });
+    });
+
+    document.querySelectorAll("#periodTabs .period-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedPeriod = btn.dataset.period;
+        document.querySelectorAll("#periodTabs .period-tab").forEach(b => b.classList.toggle("active", b === btn));
+        updateAdminUI();
+      });
+    });
+
+    document.querySelectorAll("#chartTypeTabs .period-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        chartType = btn.dataset.chart;
+        document.querySelectorAll("#chartTypeTabs .period-tab").forEach(b => b.classList.toggle("active", b === btn));
+        updateAdminUI();
+      });
+    });
+
+    function shiftHistoryDate(deltaDays) {
+      const base = historyDate.value ? new Date(`${historyDate.value}T00:00:00`) : new Date();
+      base.setDate(base.getDate() + deltaDays);
+      historyDate.value = toLocalDateStr(base);
+      renderTransactionHistory();
+    }
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => shiftHistoryDate(-1));
+    document.getElementById("nextDayBtn").addEventListener("click", () => shiftHistoryDate(1));
+    historyDate.addEventListener("change", renderTransactionHistory);
+    document.getElementById("allDatesBtn").addEventListener("click", () => {
+      historyDate.value = "";
+      renderTransactionHistory();
+    });
+
+    clearDayBtn.addEventListener("click", async () => {
+      const chosenDate = historyDate.value;
+      if (!chosenDate) return;
+      const daySales = allSales.filter(s => toLocalDateStr(new Date(s.sold_at)) === chosenDate);
+      if (daySales.length === 0) return;
+      if (!confirm(`Erase all ${daySales.length} transactions on ${chosenDate}? (Stock counts will stay as they are.)`)) return;
+      try {
+        const ids = daySales.map(s => s.id).join(",");
+        await authedFetch(`/rest/v1/sales?id=in.(${ids})`, { method: "DELETE" });
+        await loadSnacks();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
 
     function renderCategories() {
       const categories = ["All", ...new Set(allSnacks.map(s => s.category || "Snacks"))];
@@ -501,7 +1409,20 @@
 
         const thumb = document.createElement("div");
         thumb.className = isOut ? "thumb out" : "thumb";
-        thumb.textContent = icon;
+
+        if (item.image_url) {
+          const img = document.createElement("img");
+          img.src = item.image_url;
+          img.alt = item.name;
+          img.loading = "lazy";
+          img.onerror = () => {
+            img.remove();
+            thumb.append(document.createTextNode(icon));
+          };
+          thumb.appendChild(img);
+        } else {
+          thumb.textContent = icon;
+        }
 
         const mrpNum = Number(item.mrp);
         const sellNum = Number(item.sell_price);
@@ -545,26 +1466,87 @@
         nameEl.className = "item-name";
         nameEl.textContent = item.name;
 
-        const stockLine = document.createElement("div");
+        const stockSellRow = document.createElement("div");
+        stockSellRow.className = "stock-sell-row";
+
+        const stockBadge = document.createElement("div");
         const stockDot = document.createElement("span");
         stockDot.className = "stock-dot";
         const stockText = document.createElement("span");
 
         if (isOut) {
-          stockLine.className = "stock-line out";
+          stockBadge.className = "stock-badge out";
           stockText.textContent = "Out of stock";
         } else if (item.quantity <= 2) {
-          stockLine.className = "stock-line low";
+          stockBadge.className = "stock-badge low";
           stockText.textContent = `Only ${item.quantity} left`;
         } else {
-          stockLine.className = "stock-line ok";
+          stockBadge.className = "stock-badge ok";
           stockText.textContent = `${item.quantity} in stock`;
         }
-        stockLine.append(stockDot, stockText);
+        stockBadge.append(stockDot, stockText);
+        stockSellRow.appendChild(stockBadge);
 
-        body.append(priceCatRow, nameEl, stockLine);
+        if (isAdmin()) {
+          const sellBtn = document.createElement("button");
+          sellBtn.className = "sell-btn";
+          sellBtn.type = "button";
+          sellBtn.textContent = "Sell";
+          sellBtn.disabled = isOut;
+          sellBtn.onclick = () => openSellModal(item);
+          stockSellRow.appendChild(sellBtn);
+        }
+
+        body.append(priceCatRow, nameEl, stockSellRow);
+
+        if (isAdmin()) {
+          const actions = document.createElement("div");
+          actions.className = "card-admin-actions";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.className = "btn-secondary";
+          minusBtn.type = "button";
+          minusBtn.textContent = "-1";
+          minusBtn.disabled = item.quantity <= 0;
+          minusBtn.onclick = () => adjustStockDebounced(item, -1);
+
+          const plusBtn = document.createElement("button");
+          plusBtn.className = "btn-secondary";
+          plusBtn.type = "button";
+          plusBtn.textContent = "+1";
+          plusBtn.onclick = () => adjustStockDebounced(item, 1);
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn-secondary";
+          editBtn.type = "button";
+          editBtn.textContent = "Edit";
+          editBtn.onclick = () => openSnackModal(item);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-danger";
+          delBtn.type = "button";
+          delBtn.textContent = "Del";
+          delBtn.onclick = () => deleteSnack(item.id);
+
+          actions.append(minusBtn, plusBtn, editBtn, delBtn);
+          body.appendChild(actions);
+        }
+
         card.append(thumb, body);
         snackGrid.appendChild(card);
+      }
+    }
+
+    async function loadSales() {
+      if (!isAdmin()) {
+        allSales = [];
+        return;
+      }
+      try {
+        const res = await authedFetch("/rest/v1/sales?select=id,snack_id,snack_name,quantity,buy_price,sell_price,sold_at&order=sold_at.desc");
+        allSales = await res.json();
+      } catch {
+        allSales = [];
       }
     }
 
@@ -572,15 +1554,22 @@
       refreshBtn.disabled = true;
       refreshLabel.textContent = "Syncing...";
       try {
-        const url = `${SUPABASE_URL}/rest/v1/snacks?select=id,name,category,quantity,sell_price,mrp,updated_at&order=quantity.desc,name.asc`;
-        const res = await fetch(url, {
-          headers: { apikey: SUPABASE_KEY }
-        });
+        const selectFields = isAdmin()
+          ? "id,name,category,quantity,buy_price,sell_price,mrp,image_url,updated_at"
+          : "id,name,category,quantity,sell_price,mrp,image_url,updated_at";
+        const headers = { apikey: SUPABASE_KEY };
+        if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
+
+        const url = `${SUPABASE_URL}/rest/v1/snacks?select=${selectFields}&order=quantity.desc,name.asc`;
+        const res = await fetch(url, { headers });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         allSnacks = await res.json();
+        await loadSales();
+
         const availableCount = allSnacks.filter(s => s.quantity > 0).length;
         const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         statusBar.textContent = `${availableCount} of ${allSnacks.length} items available • Updated ${now}`;
+        updateAdminUI();
         renderCategories();
         renderGrid();
       } catch (err) {
@@ -590,6 +1579,286 @@
         refreshLabel.textContent = "Refresh";
       }
     }
+
+    async function authedFetch(path, options = {}) {
+      const token = getToken();
+      if (!token) throw new Error("Not signed in");
+      const res = await fetch(`${SUPABASE_URL}${path}`, {
+        ...options,
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401) {
+        localStorage.removeItem("nightbite_token");
+        updateAdminUI();
+        renderGrid();
+        throw new Error("Session expired, please sign in again");
+      }
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `HTTP ${res.status}`);
+      }
+      return res;
+    }
+
+    function adjustStockDebounced(item, delta) {
+      item.quantity = Math.max(0, Number(item.quantity) + delta);
+      renderGrid();
+      statusBar.textContent = `Unsaved count changes for ${item.name} (syncing in 2.5s)...`;
+
+      if (pendingSyncTimers.has(item.id)) {
+        clearTimeout(pendingSyncTimers.get(item.id));
+      }
+      const timer = setTimeout(async () => {
+        pendingSyncTimers.delete(item.id);
+        try {
+          await authedFetch(`/rest/v1/snacks?id=eq.${item.id}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ quantity: item.quantity, updated_at: new Date().toISOString() })
+          });
+          await loadSnacks();
+        } catch (err) {
+          alert(err.message);
+          await loadSnacks();
+        }
+      }, 2500);
+      pendingSyncTimers.set(item.id, timer);
+    }
+
+    function openSellModal(item) {
+      sellingItem = item;
+      document.getElementById("sellTitle").textContent = `Sell ${item.name}`;
+      document.getElementById("sellMeta").textContent = `${item.quantity} in stock • ${formatPrice(item.sell_price)} each`;
+      const qtyInput = document.getElementById("sellQty");
+      qtyInput.max = item.quantity;
+      qtyInput.value = 1;
+      document.getElementById("sellError").textContent = "";
+      updateSellTotal();
+      sellDialog.showModal();
+    }
+
+    function updateSellTotal() {
+      if (!sellingItem) return;
+      const qty = Math.max(1, Math.min(sellingItem.quantity, Number(document.getElementById("sellQty").value || 1)));
+      document.getElementById("sellTotal").textContent = `Total: ${formatPrice(qty * Number(sellingItem.sell_price))}`;
+    }
+
+    document.getElementById("sellMinus").addEventListener("click", () => {
+      const inp = document.getElementById("sellQty");
+      inp.value = Math.max(1, Number(inp.value || 1) - 1);
+      updateSellTotal();
+    });
+
+    document.getElementById("sellPlus").addEventListener("click", () => {
+      const inp = document.getElementById("sellQty");
+      const max = sellingItem ? sellingItem.quantity : 99;
+      inp.value = Math.min(max, Number(inp.value || 1) + 1);
+      updateSellTotal();
+    });
+
+    document.getElementById("sellQty").addEventListener("input", updateSellTotal);
+    document.getElementById("sellCancel").addEventListener("click", () => sellDialog.close());
+
+    document.getElementById("sellForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!sellingItem) return;
+      const qty = Number(document.getElementById("sellQty").value || 1);
+      const errEl = document.getElementById("sellError");
+      const btn = document.getElementById("sellConfirm");
+      errEl.textContent = "";
+      btn.disabled = true;
+      try {
+        const nextQty = Math.max(0, Number(sellingItem.quantity) - qty);
+        await authedFetch(`/rest/v1/snacks?id=eq.${sellingItem.id}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ quantity: nextQty, updated_at: new Date().toISOString() })
+        });
+        await authedFetch("/rest/v1/sales", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            snack_id: sellingItem.id,
+            snack_name: sellingItem.name,
+            quantity: qty,
+            buy_price: sellingItem.buy_price || 0,
+            sell_price: sellingItem.sell_price
+          })
+        });
+        sellDialog.close();
+        await loadSnacks();
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function undoSale(sale) {
+      if (!confirm(`Undo sale of ${sale.snack_name} × ${sale.quantity} and restore stock?`)) return;
+      try {
+        await authedFetch(`/rest/v1/sales?id=eq.${sale.id}`, { method: "DELETE" });
+        if (sale.snack_id) {
+          const item = allSnacks.find(s => s.id === sale.snack_id);
+          if (item) {
+            await authedFetch(`/rest/v1/snacks?id=eq.${item.id}`, {
+              method: "PATCH",
+              headers: { Prefer: "return=minimal" },
+              body: JSON.stringify({
+                quantity: Number(item.quantity) + Number(sale.quantity),
+                updated_at: new Date().toISOString()
+              })
+            });
+          }
+        }
+        await loadSnacks();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function deleteSnack(id) {
+      if (!confirm("Delete this snack?")) return;
+      try {
+        await authedFetch(`/rest/v1/snacks?id=eq.${id}`, { method: "DELETE" });
+        await loadSnacks();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    adminBtn.addEventListener("click", () => {
+      if (isAdmin()) {
+        localStorage.removeItem("nightbite_token");
+        allSales = [];
+        updateAdminUI();
+        renderGrid();
+      } else {
+        document.getElementById("loginError").textContent = "";
+        loginDialog.showModal();
+      }
+    });
+
+    document.getElementById("loginCancel").addEventListener("click", () => loginDialog.close());
+
+    document.getElementById("loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginSubmit");
+      errEl.textContent = "";
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.msg || data.error_description || "Sign in failed");
+        localStorage.setItem("nightbite_token", data.access_token);
+        loginDialog.close();
+        await loadSnacks();
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function openSnackModal(item = null) {
+      editingId = item ? item.id : null;
+      document.getElementById("snackDialogTitle").textContent = item ? "Edit Snack" : "Add Snack";
+      document.getElementById("fName").value = item?.name || "";
+      document.getElementById("fCategory").value = item?.category || "Snacks";
+      document.getElementById("fQuantity").value = item?.quantity ?? 1;
+      document.getElementById("fBuy").value = item?.buy_price ?? 0;
+      document.getElementById("fSell").value = item?.sell_price ?? "";
+      document.getElementById("fMrp").value = item?.mrp ?? "";
+      document.getElementById("fImageUrl").value = item?.image_url || "";
+      document.getElementById("snackError").textContent = "";
+      uploadStatus.textContent = "";
+      snackDialog.showModal();
+    }
+
+    document.getElementById("addSnackBtn").addEventListener("click", () => openSnackModal(null));
+    document.getElementById("snackCancel").addEventListener("click", () => snackDialog.close());
+
+    document.getElementById("snackForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const errEl = document.getElementById("snackError");
+      const sell = Number(document.getElementById("fSell").value || 0);
+      const mrpVal = document.getElementById("fMrp").value;
+      const payload = {
+        name: document.getElementById("fName").value.trim(),
+        category: document.getElementById("fCategory").value.trim() || "Snacks",
+        quantity: Number(document.getElementById("fQuantity").value || 0),
+        buy_price: Number(document.getElementById("fBuy").value || 0),
+        sell_price: sell,
+        mrp: mrpVal ? Number(mrpVal) : sell,
+        image_url: document.getElementById("fImageUrl").value.trim() || null,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        if (editingId) {
+          await authedFetch(`/rest/v1/snacks?id=eq.${editingId}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          await authedFetch("/rest/v1/snacks", {
+            method: "POST",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify(payload)
+          });
+        }
+        snackDialog.close();
+        await loadSnacks();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("uploadPhotoBtn").addEventListener("click", () => {
+      document.getElementById("fileInput").click();
+    });
+
+    document.getElementById("fileInput").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const errEl = document.getElementById("snackError");
+      errEl.textContent = "";
+      uploadStatus.textContent = "Uploading...";
+      try {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${getToken()}`,
+            "Content-Type": file.type || "image/jpeg"
+          },
+          body: file
+        });
+        if (!res.ok) throw new Error(await res.text());
+        document.getElementById("fImageUrl").value = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
+        uploadStatus.textContent = "Uploaded!";
+      } catch (err) {
+        uploadStatus.textContent = "";
+        errEl.textContent = "Upload failed: " + err.message;
+      } finally {
+        e.target.value = "";
+      }
+    });
 
     searchInput.addEventListener("input", e => {
       searchQuery = e.target.value;

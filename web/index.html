@@ -3,39 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hostel Snack Stock</title>
+  <title>NightBite — Hostel Snack Stash</title>
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #2563eb;
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --tile: #f4f3f1;
+      --text: #18181b;
+      --muted: #71717a;
+      --strike: #a1a1aa;
+      --border: #e7e5e4;
+      --pill-bg: #efedea;
+      --pill-text: #57534e;
+      --accent: #18181b;
       --accent-text: #ffffff;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --low-bg: #fef3c7;
-      --low-text: #92400e;
-      --out-bg: #fee2e2;
-      --out-text: #991b1b;
+      --ok: #15803d;
+      --low: #b45309;
+      --out: #b91c1c;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f0f11;
+      --surface: #18181b;
+      --tile: #232327;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --strike: #71717a;
+      --border: #27272a;
+      --pill-bg: #27272a;
+      --pill-text: #d4d4d8;
+      --accent: #f4f4f5;
+      --accent-text: #09090b;
+      --ok: #4ade80;
+      --low: #fbbf24;
+      --out: #f87171;
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --border: #334155;
-        --accent: #3b82f6;
-        --ok-bg: #14532d;
-        --ok-text: #bbf7d0;
-        --low-bg: #78350f;
-        --low-text: #fde68a;
-        --out-bg: #7f1d1d;
-        --out-text: #fecaca;
+      :root:not([data-theme="light"]) {
+        --bg: #0f0f11;
+        --surface: #18181b;
+        --tile: #232327;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --strike: #71717a;
+        --border: #27272a;
+        --pill-bg: #27272a;
+        --pill-text: #d4d4d8;
+        --accent: #f4f4f5;
+        --accent-text: #09090b;
+        --ok: #4ade80;
+        --low: #fbbf24;
+        --out: #f87171;
       }
     }
 
@@ -43,84 +63,147 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 720px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1000px;
       margin: 0 auto;
-      padding: 1rem;
+      padding: 1rem 1.15rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
     }
 
-    header {
+    .brand-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      margin-bottom: 1rem;
     }
 
-    h1 {
+    .brand h1 {
       margin: 0;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.03em;
     }
 
-    .subtitle {
-      margin: 0.15rem 0 0;
+    .brand p {
+      margin: 0.1rem 0 0;
+      font-size: 0.82rem;
       color: var(--muted);
-      font-size: 0.9rem;
     }
 
-    button.refresh-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--surface);
       color: var(--text);
-      padding: 0.5rem 0.85rem;
-      border-radius: 0.6rem;
-      font-size: 0.9rem;
-      font-weight: 600;
+      border: 1px solid var(--border);
       cursor: pointer;
-      white-space: nowrap;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease;
     }
 
-    button.refresh-btn:hover {
-      border-color: var(--accent);
+    .icon-btn:hover {
+      border-color: var(--muted);
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .refresh-btn:hover {
+      border-color: var(--muted);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
     }
 
     .controls {
       display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .search-wrap {
+      flex: 1 1 220px;
     }
 
     input[type="search"] {
       width: 100%;
-      padding: 0.65rem 0.9rem;
-      border-radius: 0.65rem;
+      padding: 0.6rem 0.9rem;
+      border-radius: 0.75rem;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--surface);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input[type="search"]:focus {
+      border-color: var(--muted);
     }
 
     .chips {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .chips::-webkit-scrollbar { display: none; }
 
     .chip {
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 0.35rem 0.75rem;
+      background: var(--surface);
+      color: var(--muted);
+      padding: 0.42rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
 
     .chip.active {
@@ -129,112 +212,213 @@
       border-color: var(--accent);
     }
 
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1.15rem;
+    }
+
     .status-bar {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 0.75rem;
+      margin-bottom: 1rem;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (min-width: 680px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 0.85rem;
-      padding: 0.9rem 1rem;
+      border-radius: 1.15rem;
+      padding: 0.75rem;
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.75rem;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--muted);
     }
 
     .card.out {
-      opacity: 0.6;
+      opacity: 0.55;
     }
 
-    .card-top {
+    .thumb {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 0.85rem;
+      background: var(--tile);
+      display: grid;
+      place-items: center;
+      font-size: 3.1rem;
+      user-select: none;
+    }
+
+    .thumb.out {
+      filter: grayscale(1);
+    }
+
+    .save-tag {
+      position: absolute;
+      top: 0.55rem;
+      left: 0.55rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ok);
+      border: 1px solid var(--border);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0 0.2rem 0.2rem;
+      flex: 1;
+    }
+
+    .price-cat-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.5rem;
+      align-items: center;
+      gap: 0.4rem;
     }
 
-    .item-name {
-      font-weight: 700;
-      font-size: 1.02rem;
-      margin: 0;
-    }
-
-    .item-cat {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge.low { background: var(--low-bg); color: var(--low-text); }
-    .badge.out { background: var(--out-bg); color: var(--out-text); }
-
-    .price-row {
+    .price-wrap {
       display: flex;
       align-items: baseline;
-      gap: 0.5rem;
-      margin-top: auto;
+      gap: 0.4rem;
     }
 
     .sell-price {
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.18rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
     }
 
     .mrp {
       font-size: 0.85rem;
-      color: var(--muted);
+      font-weight: 500;
+      color: var(--strike);
       text-decoration: line-through;
     }
 
+    .cat-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      white-space: nowrap;
+    }
+
+    .item-name {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .stock-line {
+      margin-top: auto;
+      padding-top: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stock-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .stock-line.ok { color: var(--ok); }
+    .stock-line.ok .stock-dot { background: var(--ok); }
+
+    .stock-line.low { color: var(--low); }
+    .stock-line.low .stock-dot { background: var(--low); }
+
+    .stock-line.out { color: var(--out); }
+    .stock-line.out .stock-dot { background: var(--out); }
+
     .empty {
+      grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
-      padding: 2rem 1rem;
-      background: var(--card);
+      padding: 3rem 1rem;
+      background: var(--surface);
       border: 1px dashed var(--border);
-      border-radius: 0.85rem;
+      border-radius: 1.15rem;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Hostel Snack Stock</h1>
-        <p class="subtitle">Check what's available before coming over</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <h1>NightBite</h1>
+          <p>Hostel room stash</p>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark or light mode" title="Toggle theme">🌙</button>
+          <button class="refresh-btn" id="refreshBtn" type="button">
+            <span class="dot"></span>
+            <span id="refreshLabel">Refresh</span>
+          </button>
+        </div>
       </div>
-      <button class="refresh-btn" id="refreshBtn" type="button">Refresh</button>
-    </header>
 
-    <div class="controls">
-      <input id="searchInput" type="search" placeholder="Search chips, noodles, drinks..." aria-label="Search snacks">
-      <div class="chips" id="categoryChips" role="group" aria-label="Filter by category"></div>
+      <div class="controls">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Search" aria-label="Search">
+        </div>
+        <div class="chips" id="categoryChips" role="group" aria-label="Filter by category"></div>
+      </div>
     </div>
+  </header>
 
-    <div class="status-bar" id="statusBar">Loading stock...</div>
-    <main class="grid" id="snackGrid"></main>
-  </div>
+  <main class="container">
+    <div class="status-bar" id="statusBar">Loading live inventory...</div>
+    <section class="grid" id="snackGrid"></section>
+  </main>
 
   <script>
     const SUPABASE_URL = "https://uqamaphircxrxptbmbhr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_EDUNSKOLBsr6WHHcxQ7big_QcTm_Qid";
+
+    const CATEGORY_ICONS = {
+      Noodles: "🍜",
+      Chips: "🥔",
+      Drinks: "🥤",
+      Biscuits: "🍪",
+      Chocolates: "🍫",
+      Snacks: "🍿"
+    };
 
     let allSnacks = [];
     let selectedCategory = "All";
@@ -245,6 +429,27 @@
     const statusBar = document.getElementById("statusBar");
     const searchInput = document.getElementById("searchInput");
     const refreshBtn = document.getElementById("refreshBtn");
+    const refreshLabel = document.getElementById("refreshLabel");
+    const themeBtn = document.getElementById("themeBtn");
+
+    function getEffectiveTheme() {
+      const saved = localStorage.getItem("nightbite_theme");
+      if (saved === "dark" || saved === "light") return saved;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const next = getEffectiveTheme() === "dark" ? "light" : "dark";
+      localStorage.setItem("nightbite_theme", next);
+      applyTheme(next);
+    });
+
+    applyTheme(getEffectiveTheme());
 
     function formatPrice(value) {
       const num = Number(value);
@@ -287,76 +492,102 @@
       }
 
       for (const item of filtered) {
+        const isOut = item.quantity <= 0;
+        const catName = item.category || "Snacks";
+        const icon = CATEGORY_ICONS[catName] || "🛒";
+
         const card = document.createElement("article");
-        card.className = item.quantity <= 0 ? "card out" : "card";
+        card.className = isOut ? "card out" : "card";
 
-        const top = document.createElement("div");
-        top.className = "card-top";
+        const thumb = document.createElement("div");
+        thumb.className = isOut ? "thumb out" : "thumb";
+        thumb.textContent = icon;
 
-        const titleWrap = document.createElement("div");
-        const name = document.createElement("h2");
-        name.className = "item-name";
-        name.textContent = item.name;
-        const cat = document.createElement("div");
-        cat.className = "item-cat";
-        cat.textContent = item.category || "Snacks";
-        titleWrap.append(name, cat);
+        const mrpNum = Number(item.mrp);
+        const sellNum = Number(item.sell_price);
+        const discount = mrpNum - sellNum;
+        if (discount > 0.01) {
+          const pct = Math.round((discount / mrpNum) * 100);
+          const saveTag = document.createElement("span");
+          saveTag.className = "save-tag";
+          saveTag.textContent = pct >= 5 ? `${pct}% OFF` : `Save ${formatPrice(discount)}`;
+          thumb.appendChild(saveTag);
+        }
 
-        const badge = document.createElement("span");
-        if (item.quantity <= 0) {
-          badge.className = "badge out";
-          badge.textContent = "Out of stock";
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const priceCatRow = document.createElement("div");
+        priceCatRow.className = "price-cat-row";
+
+        const priceWrap = document.createElement("div");
+        priceWrap.className = "price-wrap";
+
+        const sellEl = document.createElement("span");
+        sellEl.className = "sell-price";
+        sellEl.textContent = formatPrice(sellNum);
+        priceWrap.appendChild(sellEl);
+
+        if (discount > 0.01) {
+          const mrpEl = document.createElement("span");
+          mrpEl.className = "mrp";
+          mrpEl.textContent = formatPrice(mrpNum);
+          priceWrap.appendChild(mrpEl);
+        }
+
+        const catPill = document.createElement("span");
+        catPill.className = "cat-pill";
+        catPill.textContent = catName;
+
+        priceCatRow.append(priceWrap, catPill);
+
+        const nameEl = document.createElement("h2");
+        nameEl.className = "item-name";
+        nameEl.textContent = item.name;
+
+        const stockLine = document.createElement("div");
+        const stockDot = document.createElement("span");
+        stockDot.className = "stock-dot";
+        const stockText = document.createElement("span");
+
+        if (isOut) {
+          stockLine.className = "stock-line out";
+          stockText.textContent = "Out of stock";
         } else if (item.quantity <= 2) {
-          badge.className = "badge low";
-          badge.textContent = `${item.quantity} left`;
+          stockLine.className = "stock-line low";
+          stockText.textContent = `Only ${item.quantity} left`;
         } else {
-          badge.className = "badge ok";
-          badge.textContent = `${item.quantity} left`;
+          stockLine.className = "stock-line ok";
+          stockText.textContent = `${item.quantity} in stock`;
         }
+        stockLine.append(stockDot, stockText);
 
-        top.append(titleWrap, badge);
-
-        const priceRow = document.createElement("div");
-        priceRow.className = "price-row";
-
-        const sell = document.createElement("span");
-        sell.className = "sell-price";
-        sell.textContent = formatPrice(item.sell_price);
-        priceRow.appendChild(sell);
-
-        if (Number(item.mrp) > Number(item.sell_price)) {
-          const mrp = document.createElement("span");
-          mrp.className = "mrp";
-          mrp.textContent = formatPrice(item.mrp);
-          priceRow.appendChild(mrp);
-        }
-
-        card.append(top, priceRow);
+        body.append(priceCatRow, nameEl, stockLine);
+        card.append(thumb, body);
         snackGrid.appendChild(card);
       }
     }
 
     async function loadSnacks() {
       refreshBtn.disabled = true;
-      statusBar.textContent = "Refreshing...";
+      refreshLabel.textContent = "Syncing...";
       try {
         const url = `${SUPABASE_URL}/rest/v1/snacks?select=id,name,category,quantity,sell_price,mrp,updated_at&order=quantity.desc,name.asc`;
         const res = await fetch(url, {
-          headers: {
-            apikey: SUPABASE_KEY
-          }
+          headers: { apikey: SUPABASE_KEY }
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         allSnacks = await res.json();
         const availableCount = allSnacks.filter(s => s.quantity > 0).length;
         const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        statusBar.textContent = `${availableCount} of ${allSnacks.length} items in stock • Updated ${now}`;
+        statusBar.textContent = `${availableCount} of ${allSnacks.length} items available • Updated ${now}`;
         renderCategories();
         renderGrid();
       } catch (err) {
         statusBar.textContent = `Could not load stock (${err.message})`;
       } finally {
         refreshBtn.disabled = false;
+        refreshLabel.textContent = "Refresh";
       }
     }
 

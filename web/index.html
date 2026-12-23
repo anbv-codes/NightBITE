@@ -1300,9 +1300,9 @@
 
                 <div class="money-grid">
                     <div class="money-box rev"><span>Revenue</span><strong id="statRevenue">₹0</strong></div>
+                    <div class="money-box fee"><span>Order Expenses</span><strong id="statFees">₹0</strong></div>
                     <div class="money-box profit"><span>Net Profit</span><strong id="statEarnedProfit">₹0</strong></div>
-                    <div class="money-box cost"><span>Product Cost</span><strong id="statCost">₹0</strong></div>
-                    <div class="money-box fee"><span>Platform Fees</span><strong id="statFees">₹0</strong></div>
+                    <div class="money-box cost"><span>Sold COGS</span><strong id="statCost">₹0</strong></div>
                 </div>
 
                 <div class="volume-row">
@@ -1366,6 +1366,10 @@
                     <button class="btn-secondary" type="button" id="sellPlus">+</button>
                 </div>
             </div>
+            <div class="field">
+                <label for="sellPriceInput">Sell Price (₹)</label>
+                <input id="sellPriceInput" type="number" step="0.01" min="0" required>
+            </div>
             <strong id="sellTotal" style="font-size:1.05rem;"></strong>
             <p class="error-text" id="sellError"></p>
             <div class="dialog-actions">
@@ -1378,8 +1382,8 @@
     <dialog id="restockDialog" class="wide-dialog">
         <div class="form-grid">
             <div class="admin-top">
-                <h2 style="margin:0;">Add New Stock</h2>
-                <button class="btn-primary" type="button" id="openNewSnackBtn">+ Add New Snack</button>
+                <h2 style="margin:0;">New Stock Order</h2>
+                <button class="btn-secondary" type="button" id="openNewSnackBtn">+ New Snack</button>
             </div>
             <div class="barcode-row">
                 <input id="barcodeInput" type="text" placeholder="Scan or enter barcode...">
@@ -1395,24 +1399,31 @@
                 <div style="display:flex;align-items:center;gap:0.4rem;">
                     <input id="barcodeAddQty" type="number" min="1" value="1"
                         style="width:68px;padding:0.35rem 0.5rem;">
-                    <button class="btn-primary" type="button" id="barcodeConfirmBtn">Confirm Add</button>
+                    <button class="btn-primary" type="button" id="barcodeConfirmBtn">Stage</button>
                     <button class="btn-secondary" type="button" id="barcodeCancelBtn">Cancel</button>
                 </div>
             </div>
             <div class="sale-meta" id="barcodeStatus"></div>
-            <input id="restockSearch" type="search" placeholder="Search existing snacks to restock...">
+            <input id="restockSearch" type="search" placeholder="Search snacks to add to this order...">
             <div class="restock-list" id="restockList"></div>
             <div class="fee-box">
-                <span class="sale-meta" style="font-weight:600;">Order Platform / Delivery Fee (optional)</span>
                 <div class="fee-row">
-                    <input id="feeLabel" type="text" placeholder="e.g. Blinkit / Zepto order">
-                    <input id="feeAmount" type="number" step="0.01" min="0" placeholder="₹ Fee">
-                    <button class="btn-secondary" type="button" id="logFeeBtn">+ Log Fee</button>
+                    <select id="feePlatform" aria-label="Platform" style="flex:1;">
+                        <option value="Blinkit">Blinkit</option>
+                        <option value="Zepto">Zepto</option>
+                        <option value="Instamart">Instamart</option>
+                    </select>
+                    <input id="feeAmount" type="number" step="0.01" min="0" value="0" placeholder="₹ Platform Fee" aria-label="Platform fee">
+                </div>
+                <div class="admin-top" style="padding-top:0.25rem;">
+                    <div class="sale-meta" id="orderSummary">Items: ₹0 + Fee: ₹0</div>
+                    <strong id="orderGrandTotal" style="font-size:1.05rem;">Total: ₹0</strong>
                 </div>
                 <div class="sale-meta" id="feeStatus"></div>
             </div>
-            <div class="dialog-actions">
-                <button class="btn-secondary" type="button" id="restockClose">Done</button>
+            <div class="dialog-actions" style="justify-content:space-between;">
+                <button class="btn-secondary" type="button" id="restockClose">Cancel</button>
+                <button class="btn-primary" type="button" id="submitOrderBtn">Add Stock &amp; Log Expense</button>
             </div>
         </div>
     </dialog>
@@ -1632,7 +1643,6 @@
                     const cur = buckets.get(label) || { rev: 0, cost: 0, profit: 0 };
                     const q = Number(s.quantity);
                     cur.rev += q * Number(s.sell_price);
-                    cur.cost += q * Number(s.buy_price || 0);
                     buckets.set(label, cur);
                 }
                 for (const ex of periodExpenses) {
@@ -1656,7 +1666,6 @@
                     const cur = buckets.get(day) || { rev: 0, cost: 0, profit: 0 };
                     const q = Number(s.quantity);
                     cur.rev += q * Number(s.sell_price);
-                    cur.cost += q * Number(s.buy_price || 0);
                     buckets.set(day, cur);
                 }
                 for (const ex of periodExpenses) {
@@ -1875,19 +1884,18 @@
                 const soldCount = periodSales.reduce((sum, s) => sum + Number(s.quantity), 0);
                 const revenue = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.sell_price), 0);
                 const productCost = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.buy_price || 0), 0);
-                const fees = periodExpenses.reduce((sum, ex) => sum + Number(ex.amount || 0), 0);
-                const totalCost = productCost + fees;
-                const netProfit = revenue - totalCost;
+                const orderExpenses = periodExpenses.reduce((sum, ex) => sum + Number(ex.amount || 0), 0);
+                const netProfit = revenue - orderExpenses;
 
                 document.getElementById("statRevenue").textContent = formatPrice(revenue);
                 document.getElementById("statCost").textContent = formatPrice(productCost);
-                document.getElementById("statFees").textContent = formatPrice(fees);
+                document.getElementById("statFees").textContent = formatPrice(orderExpenses);
                 document.getElementById("statEarnedProfit").textContent = formatPrice(netProfit);
                 document.getElementById("statSold").textContent = soldCount;
                 document.getElementById("statValue").textContent = formatPrice(value);
 
                 if (chartType === "bars") {
-                    renderBarsChart(revenue, totalCost, netProfit);
+                    renderBarsChart(revenue, orderExpenses, netProfit);
                 } else {
                     renderPlotChart(periodSales, periodExpenses);
                 }
@@ -2067,7 +2075,7 @@
                     title.textContent = item.name;
                     const meta = document.createElement("div");
                     meta.className = "sale-meta";
-                    meta.textContent = `${catName} • Buy ${formatPrice(item.buy_price || 0)} • Sell ${formatPrice(sellNum)} (MRP ${formatPrice(mrpNum)})`;
+                    meta.textContent = `${catName} • MSP ${formatPrice(item.buy_price || 0)} • MRP ${formatPrice(mrpNum)}`;
                     info.append(title, meta);
                     left.append(thumb, info);
 
@@ -2321,6 +2329,23 @@
             pendingSyncTimers.set(item.id, timer);
         }
 
+        const stagedOrder = new Map(); // id -> { qty, buyPrice }
+
+        function updateOrderTotals() {
+            let itemsTotal = 0;
+            let totalUnits = 0;
+            for (const entry of stagedOrder.values()) {
+                if (entry.qty > 0) {
+                    itemsTotal += entry.qty * entry.buyPrice;
+                    totalUnits += entry.qty;
+                }
+            }
+            const fee = Math.max(0, Number(feeAmount.value || 0));
+            const grand = itemsTotal + fee;
+            document.getElementById("orderSummary").textContent = `${totalUnits} units • Items: ${formatPrice(itemsTotal)} + Fee: ${formatPrice(fee)}`;
+            document.getElementById("orderGrandTotal").textContent = `Total: ${formatPrice(grand)}`;
+        }
+
         function renderRestockList() {
             const q = restockSearch.value.trim().toLowerCase();
             const items = allSnacks.filter(s => !q || s.name.toLowerCase().includes(q) || (s.category || "").toLowerCase().includes(q));
@@ -2328,11 +2353,13 @@
             if (items.length === 0) {
                 const empty = document.createElement("div");
                 empty.className = "sale-meta";
-                empty.textContent = "No matching items. Click '+ Add New Snack' above.";
+                empty.textContent = "No matching items. Click '+ New Snack' above.";
                 restockList.appendChild(empty);
                 return;
             }
             for (const item of items) {
+                const staged = stagedOrder.get(item.id) || { qty: 0, buyPrice: Number(item.buy_price || 0) };
+
                 const row = document.createElement("div");
                 row.className = "restock-row";
                 const left = document.createElement("div");
@@ -2341,22 +2368,58 @@
                 name.textContent = item.name;
                 const meta = document.createElement("div");
                 meta.className = "sale-meta";
-                meta.textContent = `${item.category || "Snacks"} • ${item.quantity} currently in stock`;
+                meta.textContent = `${item.category || "Snacks"} • ${item.quantity} in stock`;
                 left.append(name, meta);
 
                 const acts = document.createElement("div");
                 acts.className = "restock-actions";
-                for (const inc of [1, 5, 10]) {
-                    const btn = document.createElement("button");
-                    btn.className = "btn-secondary";
-                    btn.type = "button";
-                    btn.textContent = `+${inc}`;
-                    btn.onclick = () => adjustStockDebounced(item, inc);
-                    acts.appendChild(btn);
-                }
+
+                const qtyInput = document.createElement("input");
+                qtyInput.type = "number";
+                qtyInput.min = "0";
+                qtyInput.placeholder = "Qty";
+                qtyInput.value = staged.qty > 0 ? staged.qty : "";
+                qtyInput.style.width = "62px";
+                qtyInput.style.padding = "0.35rem 0.45rem";
+                qtyInput.style.textAlign = "center";
+
+                const buyInput = document.createElement("input");
+                buyInput.type = "number";
+                buyInput.min = "0";
+                buyInput.step = "0.01";
+                buyInput.placeholder = "Buy ₹";
+                buyInput.value = staged.buyPrice;
+                buyInput.style.width = "68px";
+                buyInput.style.padding = "0.35rem 0.45rem";
+                buyInput.style.textAlign = "center";
+
+                const lineTotal = document.createElement("span");
+                lineTotal.className = "sale-meta";
+                lineTotal.style.minWidth = "46px";
+                lineTotal.style.textAlign = "right";
+                lineTotal.textContent = staged.qty > 0 ? formatPrice(staged.qty * staged.buyPrice) : "—";
+
+                const syncRow = () => {
+                    const qty = Math.max(0, Math.floor(Number(qtyInput.value || 0)));
+                    const buyPrice = Math.max(0, Number(buyInput.value || 0));
+                    if (qty > 0) {
+                        stagedOrder.set(item.id, { qty, buyPrice });
+                        lineTotal.textContent = formatPrice(qty * buyPrice);
+                    } else {
+                        stagedOrder.delete(item.id);
+                        lineTotal.textContent = "—";
+                    }
+                    updateOrderTotals();
+                };
+
+                qtyInput.addEventListener("input", syncRow);
+                buyInput.addEventListener("input", syncRow);
+
+                acts.append(qtyInput, buyInput, lineTotal);
                 row.append(left, acts);
                 restockList.appendChild(row);
             }
+            updateOrderTotals();
         }
 
         const barcodeInput = document.getElementById("barcodeInput");
@@ -2382,9 +2445,12 @@
         const barcodeConfirm = document.getElementById("barcodeConfirm");
         const barcodeConfirmText = document.getElementById("barcodeConfirmText");
         const barcodeAddQty = document.getElementById("barcodeAddQty");
-        const feeLabel = document.getElementById("feeLabel");
+        const feePlatform = document.getElementById("feePlatform");
         const feeAmount = document.getElementById("feeAmount");
         const feeStatus = document.getElementById("feeStatus");
+        const submitOrderBtn = document.getElementById("submitOrderBtn");
+
+        feeAmount.addEventListener("input", updateOrderTotals);
 
         function clearBarcodeMatch() {
             matchedBarcodeItem = null;
@@ -2398,7 +2464,7 @@
             const existing = allSnacks.find(s => s.barcode && s.barcode.trim() === code);
             if (existing) {
                 matchedBarcodeItem = existing;
-                barcodeConfirmText.textContent = `Match found: ${existing.name} (${existing.quantity} in stock). Add quantity?`;
+                barcodeConfirmText.textContent = `Match found: ${existing.name} (${existing.quantity} in stock). Stage quantity?`;
                 barcodeAddQty.value = 1;
                 barcodeConfirm.classList.add("active");
                 barcodeStatus.textContent = "";
@@ -2411,11 +2477,13 @@
 
         document.getElementById("barcodeConfirmBtn").addEventListener("click", () => {
             if (!matchedBarcodeItem) return;
-            const qty = Math.max(1, Number(barcodeAddQty.value || 1));
-            adjustStockDebounced(matchedBarcodeItem, qty);
-            barcodeStatus.textContent = `Added +${qty} to ${matchedBarcodeItem.name} (now ${matchedBarcodeItem.quantity} in stock).`;
+            const qty = Math.max(1, Math.floor(Number(barcodeAddQty.value || 1)));
+            const cur = stagedOrder.get(matchedBarcodeItem.id) || { qty: 0, buyPrice: Number(matchedBarcodeItem.buy_price || 0) };
+            stagedOrder.set(matchedBarcodeItem.id, { qty: cur.qty + qty, buyPrice: cur.buyPrice });
+            barcodeStatus.textContent = `Staged +${qty} ${matchedBarcodeItem.name} in this order.`;
             barcodeInput.value = "";
             clearBarcodeMatch();
+            renderRestockList();
         });
 
         document.getElementById("barcodeCancelBtn").addEventListener("click", () => {
@@ -2423,26 +2491,63 @@
             barcodeStatus.textContent = "Cancelled.";
         });
 
-        document.getElementById("logFeeBtn").addEventListener("click", async () => {
-            const amount = Number(feeAmount.value || 0);
-            if (amount <= 0) {
-                feeStatus.textContent = "Enter a fee amount > 0.";
+        submitOrderBtn.addEventListener("click", async () => {
+            const entries = [...stagedOrder.entries()].filter(([, v]) => v.qty > 0);
+            const fee = Math.max(0, Number(feeAmount.value || 0));
+            if (entries.length === 0 && fee <= 0) {
+                feeStatus.textContent = "Enter at least one item quantity or a platform fee.";
                 return;
             }
-            const label = feeLabel.value.trim() || "Platform Fee";
-            feeStatus.textContent = "Saving fee...";
+            submitOrderBtn.disabled = true;
+            feeStatus.textContent = "Saving stock & logging order expense...";
             try {
-                await authedFetch("/rest/v1/expenses", {
-                    method: "POST",
-                    headers: { Prefer: "return=minimal" },
-                    body: JSON.stringify({ label, amount })
-                });
-                feeLabel.value = "";
-                feeAmount.value = "";
-                feeStatus.textContent = `Logged ${formatPrice(amount)} (${label}).`;
+                let itemsTotal = 0;
+                let totalUnits = 0;
+                for (const [, entry] of entries) {
+                    itemsTotal += entry.qty * entry.buyPrice;
+                    totalUnits += entry.qty;
+                }
+                const feeMultiplier = itemsTotal > 0 ? (1 + fee / itemsTotal) : 1;
+
+                for (const [id, entry] of entries) {
+                    const item = allSnacks.find(s => s.id === id);
+                    if (!item) continue;
+                    const oldQty = Math.max(0, Number(item.quantity || 0));
+                    const oldMsp = Number(item.buy_price || 0);
+                    const effectiveUnitCost = entry.buyPrice * feeMultiplier;
+                    const nextQty = oldQty + entry.qty;
+                    const newMsp = nextQty > 0
+                        ? Math.round((((oldQty * oldMsp) + (entry.qty * effectiveUnitCost)) / nextQty) * 100) / 100
+                        : 0;
+
+                    await authedFetch(`/rest/v1/snacks?id=eq.${id}`, {
+                        method: "PATCH",
+                        headers: { Prefer: "return=minimal" },
+                        body: JSON.stringify({
+                            quantity: nextQty,
+                            buy_price: newMsp,
+                            updated_at: new Date().toISOString()
+                        })
+                    });
+                }
+                const grandTotal = itemsTotal + fee;
+                if (grandTotal > 0) {
+                    const platform = feePlatform.value;
+                    const label = totalUnits > 0 ? `${platform} Order (${totalUnits} items)` : `${platform} Fee`;
+                    await authedFetch("/rest/v1/expenses", {
+                        method: "POST",
+                        headers: { Prefer: "return=minimal" },
+                        body: JSON.stringify({ label, amount: grandTotal })
+                    });
+                }
+                stagedOrder.clear();
+                feeAmount.value = "0";
+                restockDialog.close();
                 await loadSnacks();
             } catch (err) {
                 feeStatus.textContent = err.message;
+            } finally {
+                submitOrderBtn.disabled = false;
             }
         });
 
@@ -2499,9 +2604,11 @@
         });
 
         document.getElementById("addNewStockBtn").addEventListener("click", () => {
+            stagedOrder.clear();
             restockSearch.value = "";
             barcodeInput.value = "";
             barcodeStatus.textContent = "";
+            feeAmount.value = "0";
             feeStatus.textContent = "";
             clearBarcodeMatch();
             stopCameraScanner();
@@ -2522,10 +2629,12 @@
         function openSellModal(item) {
             sellingItem = item;
             document.getElementById("sellTitle").textContent = `Sell ${item.name}`;
-            document.getElementById("sellMeta").textContent = `${item.quantity} in stock • ${formatPrice(item.sell_price)} each`;
+            document.getElementById("sellMeta").textContent = `${item.quantity} in stock • MSP: ${formatPrice(item.buy_price || 0)} • MRP: ${formatPrice(item.mrp)}`;
             const qtyInput = document.getElementById("sellQty");
+            const priceInput = document.getElementById("sellPriceInput");
             qtyInput.max = item.quantity;
             qtyInput.value = 1;
+            priceInput.value = item.sell_price;
             document.getElementById("sellError").textContent = "";
             updateSellTotal();
             sellDialog.showModal();
@@ -2534,7 +2643,8 @@
         function updateSellTotal() {
             if (!sellingItem) return;
             const qty = Math.max(1, Math.min(sellingItem.quantity, Number(document.getElementById("sellQty").value || 1)));
-            document.getElementById("sellTotal").textContent = `Total: ${formatPrice(qty * Number(sellingItem.sell_price))}`;
+            const unitPrice = Math.max(0, Number(document.getElementById("sellPriceInput").value || 0));
+            document.getElementById("sellTotal").textContent = `Total: ${formatPrice(qty * unitPrice)}`;
         }
 
         document.getElementById("sellMinus").addEventListener("click", () => {
@@ -2551,12 +2661,14 @@
         });
 
         document.getElementById("sellQty").addEventListener("input", updateSellTotal);
+        document.getElementById("sellPriceInput").addEventListener("input", updateSellTotal);
         document.getElementById("sellCancel").addEventListener("click", () => sellDialog.close());
 
         document.getElementById("sellForm").addEventListener("submit", async e => {
             e.preventDefault();
             if (!sellingItem) return;
             const qty = Number(document.getElementById("sellQty").value || 1);
+            const chosenSellPrice = Math.max(0, Number(document.getElementById("sellPriceInput").value || 0));
             const errEl = document.getElementById("sellError");
             const btn = document.getElementById("sellConfirm");
             errEl.textContent = "";
@@ -2576,7 +2688,7 @@
                         snack_name: sellingItem.name,
                         quantity: qty,
                         buy_price: sellingItem.buy_price || 0,
-                        sell_price: sellingItem.sell_price
+                        sell_price: chosenSellPrice
                     })
                 });
                 sellDialog.close();

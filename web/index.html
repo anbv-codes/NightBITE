@@ -906,6 +906,15 @@
             gap: 0.75rem;
         }
 
+        .admin-row.edit-target {
+            cursor: pointer;
+            border-style: dashed;
+        }
+
+        .admin-row.edit-target:hover {
+            border-color: var(--accent);
+        }
+
         .admin-row.out {
             opacity: 0.62;
         }
@@ -1242,7 +1251,10 @@
                 <button class="main-tab active" data-view="stock" type="button">Stock</button>
                 <button class="main-tab" data-view="finance" type="button">Finance</button>
             </div>
-            <button class="btn-primary" id="addNewStockBtn" type="button">+ New Stock</button>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+                <button class="btn-secondary" id="toggleEditModeBtn" type="button">Edit</button>
+                <button class="btn-primary" id="addNewStockBtn" type="button">+ New Stock</button>
+            </div>
         </section>
 
         <section class="sales-view" id="salesView">
@@ -1485,6 +1497,7 @@
         let selectedPeriod = "today";
         let chartType = "bars";
         let adminView = "stock";
+        let editMode = false;
         let searchQuery = "";
         let editingId = null;
         let sellingItem = null;
@@ -1501,6 +1514,7 @@
         const themeBtn = document.getElementById("themeBtn");
         const adminBtn = document.getElementById("adminBtn");
         const adminToolbar = document.getElementById("adminToolbar");
+        const toggleEditModeBtn = document.getElementById("toggleEditModeBtn");
         const salesView = document.getElementById("salesView");
         const stockView = document.getElementById("stockView");
         const salesList = document.getElementById("salesList");
@@ -1842,8 +1856,14 @@
 
         function updateAdminUI() {
             const signedIn = isAdmin();
-            if (!signedIn) adminView = "stock";
+            if (!signedIn) {
+                adminView = "stock";
+                editMode = false;
+            }
             adminToolbar.classList.toggle("visible", signedIn);
+            toggleEditModeBtn.style.display = (signedIn && adminView === "stock") ? "inline-flex" : "none";
+            toggleEditModeBtn.textContent = editMode ? "Done" : "Edit";
+            toggleEditModeBtn.className = editMode ? "btn-primary" : "btn-secondary";
             salesView.classList.toggle("visible", signedIn && adminView === "finance");
             stockView.style.display = (signedIn && adminView === "finance") ? "none" : "block";
             adminBtn.textContent = signedIn ? "Sign Out" : "Admin";
@@ -1876,6 +1896,12 @@
                 if (restockDialog.open) renderRestockList();
             }
         }
+
+        toggleEditModeBtn.addEventListener("click", () => {
+            editMode = !editMode;
+            updateAdminUI();
+            renderGrid();
+        });
 
         document.querySelectorAll("#adminViewTabs .main-tab").forEach(btn => {
             btn.addEventListener("click", () => {
@@ -2006,7 +2032,19 @@
 
                 if (adminMode) {
                     const row = document.createElement("article");
-                    row.className = isOut ? "admin-row out" : "admin-row";
+                    row.className = [
+                        "admin-row",
+                        isOut ? "out" : "",
+                        editMode ? "edit-target" : ""
+                    ].filter(Boolean).join(" ");
+
+                    if (editMode) {
+                        row.title = "Tap to edit snack";
+                        row.onclick = e => {
+                            if (e.target.closest("button")) return;
+                            openSnackModal(item);
+                        };
+                    }
 
                     const left = document.createElement("div");
                     left.className = "admin-row-left";
@@ -2052,39 +2090,37 @@
                     }
                     badge.append(dot, txt);
 
-                    const sellBtn = document.createElement("button");
-                    sellBtn.className = "sell-btn";
-                    sellBtn.type = "button";
-                    sellBtn.textContent = "Sell";
-                    sellBtn.disabled = isOut;
-                    sellBtn.onclick = () => openSellModal(item);
+                    if (editMode) {
+                        const delBtn = document.createElement("button");
+                        delBtn.className = "btn-danger";
+                        delBtn.type = "button";
+                        delBtn.textContent = "Delete";
+                        delBtn.onclick = () => deleteSnack(item.id);
+                        actions.append(badge, delBtn);
+                    } else {
+                        const sellBtn = document.createElement("button");
+                        sellBtn.className = "sell-btn";
+                        sellBtn.type = "button";
+                        sellBtn.textContent = "Sell";
+                        sellBtn.disabled = isOut;
+                        sellBtn.onclick = () => openSellModal(item);
 
-                    const minusBtn = document.createElement("button");
-                    minusBtn.className = "btn-secondary";
-                    minusBtn.type = "button";
-                    minusBtn.textContent = "-1";
-                    minusBtn.disabled = item.quantity <= 0;
-                    minusBtn.onclick = () => adjustStockDebounced(item, -1);
+                        const minusBtn = document.createElement("button");
+                        minusBtn.className = "btn-secondary";
+                        minusBtn.type = "button";
+                        minusBtn.textContent = "-1";
+                        minusBtn.disabled = item.quantity <= 0;
+                        minusBtn.onclick = () => adjustStockDebounced(item, -1);
 
-                    const plusBtn = document.createElement("button");
-                    plusBtn.className = "btn-secondary";
-                    plusBtn.type = "button";
-                    plusBtn.textContent = "+1";
-                    plusBtn.onclick = () => adjustStockDebounced(item, 1);
+                        const plusBtn = document.createElement("button");
+                        plusBtn.className = "btn-secondary";
+                        plusBtn.type = "button";
+                        plusBtn.textContent = "+1";
+                        plusBtn.onclick = () => adjustStockDebounced(item, 1);
 
-                    const editBtn = document.createElement("button");
-                    editBtn.className = "btn-secondary";
-                    editBtn.type = "button";
-                    editBtn.textContent = "Edit";
-                    editBtn.onclick = () => openSnackModal(item);
+                        actions.append(badge, sellBtn, minusBtn, plusBtn);
+                    }
 
-                    const delBtn = document.createElement("button");
-                    delBtn.className = "btn-danger";
-                    delBtn.type = "button";
-                    delBtn.textContent = "Del";
-                    delBtn.onclick = () => deleteSnack(item.id);
-
-                    actions.append(badge, sellBtn, minusBtn, plusBtn, editBtn, delBtn);
                     row.append(left, actions);
                     snackGrid.appendChild(row);
                     continue;

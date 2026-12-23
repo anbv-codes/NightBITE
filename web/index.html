@@ -396,7 +396,7 @@
         .container {
             max-width: 1120px;
             margin: 0 auto;
-            padding: 1rem;
+            padding: 1rem 1rem 5.5rem;
         }
 
         .admin-toolbar {
@@ -1115,6 +1115,61 @@
             gap: 0.35rem;
         }
 
+        .cart-bar {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(640px, calc(100vw - 1.5rem));
+            z-index: 30;
+            background: var(--accent);
+            color: var(--accent-text);
+            border-radius: 1rem;
+            padding: 0.7rem 0.95rem;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        .cart-bar.visible { display: flex; }
+
+        .cart-bar-btn {
+            background: var(--surface);
+            color: var(--text);
+            border: none;
+            border-radius: 0.65rem;
+            padding: 0.45rem 0.95rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cart-bar-clear {
+            background: transparent;
+            color: var(--accent-text);
+            border: 1px solid color-mix(in srgb, var(--accent-text) 35%, transparent);
+            border-radius: 0.65rem;
+            padding: 0.38rem 0.65rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            opacity: 0.85;
+        }
+
+        .cart-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .cart-inline button {
+            padding: 0.34rem 0.6rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
         .barcode-row {
             display: flex;
             gap: 0.45rem;
@@ -1354,27 +1409,38 @@
         </form>
     </dialog>
 
-    <dialog id="sellDialog">
+    <div class="cart-bar" id="cartBar">
+        <div>
+            <strong id="cartBarSummary" style="font-size:0.94rem;">0 items • ₹0</strong>
+            <div style="font-size:0.72rem;opacity:0.8;">Current customer order</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.45rem;">
+            <button class="cart-bar-clear" id="clearCartBtn" type="button">Clear</button>
+            <button class="cart-bar-btn" id="proceedCartBtn" type="button">Proceed →</button>
+        </div>
+    </div>
+
+    <dialog id="sellDialog" class="wide-dialog">
         <form id="sellForm" class="form-grid">
-            <h2 id="sellTitle">Sell Snack</h2>
-            <div class="sale-meta" id="sellMeta"></div>
-            <div class="field">
-                <label for="sellQty">Quantity Sold</label>
-                <div class="qty-stepper">
-                    <button class="btn-secondary" type="button" id="sellMinus">-</button>
-                    <input id="sellQty" type="number" min="1" value="1" required>
-                    <button class="btn-secondary" type="button" id="sellPlus">+</button>
+            <h2 style="margin:0;">Checkout Order</h2>
+            <div style="display:flex;justify-content:space-between;padding:0 0.75rem;font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);">
+                <span>Item</span>
+                <div style="display:flex;gap:0.35rem;align-items:center;">
+                    <span style="width:54px;text-align:center;">Qty</span>
+                    <span style="width:68px;text-align:center;">Sell ₹</span>
+                    <span style="min-width:46px;text-align:right;">Total</span>
+                    <span style="width:24px;"></span>
                 </div>
             </div>
-            <div class="field">
-                <label for="sellPriceInput">Sell Price (₹)</label>
-                <input id="sellPriceInput" type="number" step="0.01" min="0" required>
+            <div class="restock-list" id="cartCheckoutList"></div>
+            <div class="admin-top" style="border-top:1px solid var(--border);padding-top:0.75rem;">
+                <span class="sale-meta" id="sellCountMeta"></span>
+                <strong id="sellTotal" style="font-size:1.15rem;">Total: ₹0</strong>
             </div>
-            <strong id="sellTotal" style="font-size:1.05rem;"></strong>
             <p class="error-text" id="sellError"></p>
             <div class="dialog-actions">
                 <button class="btn-secondary" type="button" id="sellCancel">Cancel</button>
-                <button class="btn-primary" type="submit" id="sellConfirm">Confirm Sale</button>
+                <button class="btn-primary" type="submit" id="sellConfirm">Sell &amp; Complete</button>
             </div>
         </form>
     </dialog>
@@ -1405,6 +1471,14 @@
             </div>
             <div class="sale-meta" id="barcodeStatus"></div>
             <input id="restockSearch" type="search" placeholder="Search snacks to add to this order...">
+            <div style="display:flex;justify-content:space-between;padding:0 0.75rem;font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);">
+                <span>Item</span>
+                <div style="display:flex;gap:0.35rem;align-items:center;">
+                    <span style="width:62px;text-align:center;">Qty</span>
+                    <span style="width:68px;text-align:center;">Buy ₹</span>
+                    <span style="min-width:46px;text-align:right;">Total</span>
+                </div>
+            </div>
             <div class="restock-list" id="restockList"></div>
             <div class="fee-box">
                 <div class="fee-row">
@@ -1513,6 +1587,7 @@
         let editingId = null;
         let sellingItem = null;
         let matchedBarcodeItem = null;
+        const sellCart = new Map(); // id -> { qty, sellPrice }
         const pendingSyncTimers = new Map();
 
         const snackGrid = document.getElementById("snackGrid");
@@ -1868,11 +1943,13 @@
             if (!signedIn) {
                 adminView = "stock";
                 editMode = false;
+                sellCart.clear();
             }
             adminToolbar.classList.toggle("visible", signedIn);
             toggleEditModeBtn.style.display = (signedIn && adminView === "stock") ? "inline-flex" : "none";
             toggleEditModeBtn.textContent = editMode ? "Done" : "Edit";
             toggleEditModeBtn.className = editMode ? "btn-primary" : "btn-secondary";
+            updateCartBar();
             salesView.classList.toggle("visible", signedIn && adminView === "finance");
             stockView.style.display = (signedIn && adminView === "finance") ? "none" : "block";
             adminBtn.textContent = signedIn ? "Sign Out" : "Admin";
@@ -2075,7 +2152,13 @@
                     title.textContent = item.name;
                     const meta = document.createElement("div");
                     meta.className = "sale-meta";
-                    meta.textContent = `${catName} • MSP ${formatPrice(item.buy_price || 0)} • MRP ${formatPrice(mrpNum)}`;
+                    const mspStrong = document.createElement("strong");
+                    mspStrong.style.color = "var(--text)";
+                    mspStrong.textContent = formatPrice(Math.ceil(Number(item.buy_price || 0)));
+                    const mrpStrong = document.createElement("strong");
+                    mrpStrong.style.color = "var(--text)";
+                    mrpStrong.textContent = formatPrice(mrpNum);
+                    meta.append("MSP ", mspStrong, " • MRP ", mrpStrong);
                     info.append(title, meta);
                     left.append(thumb, info);
 
@@ -2106,27 +2189,50 @@
                         delBtn.onclick = () => deleteSnack(item.id);
                         actions.append(badge, delBtn);
                     } else {
-                        const sellBtn = document.createElement("button");
-                        sellBtn.className = "sell-btn";
-                        sellBtn.type = "button";
-                        sellBtn.textContent = "Sell";
-                        sellBtn.disabled = isOut;
-                        sellBtn.onclick = () => openSellModal(item);
+                        const cartEntry = sellCart.get(item.id);
+                        const cartQty = cartEntry ? cartEntry.qty : 0;
 
-                        const minusBtn = document.createElement("button");
-                        minusBtn.className = "btn-secondary";
-                        minusBtn.type = "button";
-                        minusBtn.textContent = "-1";
-                        minusBtn.disabled = item.quantity <= 0;
-                        minusBtn.onclick = () => adjustStockDebounced(item, -1);
+                        if (cartQty > 0) {
+                            const inline = document.createElement("div");
+                            inline.className = "cart-inline";
+                            const decBtn = document.createElement("button");
+                            decBtn.className = "sell-btn";
+                            decBtn.type = "button";
+                            decBtn.textContent = "-";
+                            decBtn.onclick = () => changeCartQty(item, -1);
 
-                        const plusBtn = document.createElement("button");
-                        plusBtn.className = "btn-secondary";
-                        plusBtn.type = "button";
-                        plusBtn.textContent = "+1";
-                        plusBtn.onclick = () => adjustStockDebounced(item, 1);
+                            const qtyLbl = document.createElement("strong");
+                            qtyLbl.style.minWidth = "20px";
+                            qtyLbl.style.textAlign = "center";
+                            qtyLbl.textContent = cartQty;
 
-                        actions.append(badge, sellBtn, minusBtn, plusBtn);
+                            const incBtn = document.createElement("button");
+                            incBtn.className = "sell-btn";
+                            incBtn.type = "button";
+                            incBtn.textContent = "+";
+                            incBtn.disabled = cartQty >= item.quantity;
+                            incBtn.onclick = () => changeCartQty(item, 1);
+
+                            inline.append(decBtn, qtyLbl, incBtn);
+                            actions.append(badge, inline);
+                        } else {
+                            const addCartBtn = document.createElement("button");
+                            addCartBtn.className = "sell-btn";
+                            addCartBtn.type = "button";
+                            addCartBtn.textContent = "🛒 Add";
+                            addCartBtn.disabled = isOut;
+                            addCartBtn.onclick = () => changeCartQty(item, 1);
+                            actions.append(badge, addCartBtn);
+                        }
+
+                        const selfBtn = document.createElement("button");
+                        selfBtn.className = "btn-secondary";
+                        selfBtn.type = "button";
+                        selfBtn.textContent = "Self";
+                        selfBtn.disabled = item.quantity <= 0;
+                        selfBtn.onclick = () => consumeSelf(item);
+
+                        actions.append(selfBtn);
                     }
 
                     row.append(left, actions);
@@ -2249,18 +2355,56 @@
             } catch { }
         }
 
+        function clearSession() {
+            localStorage.removeItem("nightbite_token");
+            localStorage.removeItem("nightbite_refresh");
+        }
+
+        async function tryRefreshSession() {
+            const rt = localStorage.getItem("nightbite_refresh");
+            if (!rt) {
+                clearSession();
+                return false;
+            }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+                    method: "POST",
+                    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+                    body: JSON.stringify({ refresh_token: rt })
+                });
+                if (!res.ok) {
+                    clearSession();
+                    return false;
+                }
+                const data = await res.json();
+                localStorage.setItem("nightbite_token", data.access_token);
+                if (data.refresh_token) localStorage.setItem("nightbite_refresh", data.refresh_token);
+                return true;
+            } catch {
+                clearSession();
+                return false;
+            }
+        }
+
         async function loadSnacks() {
             refreshBtn.disabled = true;
             refreshLabel.textContent = "Syncing...";
             try {
-                const selectFields = isAdmin()
-                    ? "id,name,category,quantity,buy_price,sell_price,mrp,image_url,barcode,updated_at"
-                    : "id,name,category,quantity,sell_price,mrp,image_url,updated_at";
-                const headers = { apikey: SUPABASE_KEY };
-                if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
+                const fetchWithCurrentAuth = async () => {
+                    const selectFields = isAdmin()
+                        ? "id,name,category,quantity,buy_price,sell_price,mrp,image_url,barcode,updated_at"
+                        : "id,name,category,quantity,sell_price,mrp,image_url,updated_at";
+                    const headers = { apikey: SUPABASE_KEY };
+                    if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
+                    const url = `${SUPABASE_URL}/rest/v1/snacks?select=${selectFields}&order=quantity.desc,name.asc`;
+                    return fetch(url, { headers });
+                };
 
-                const url = `${SUPABASE_URL}/rest/v1/snacks?select=${selectFields}&order=quantity.desc,name.asc`;
-                const res = await fetch(url, { headers });
+                let res = await fetchWithCurrentAuth();
+                if (res.status === 401 && getToken()) {
+                    await tryRefreshSession();
+                    res = await fetchWithCurrentAuth();
+                }
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 allSnacks = await res.json();
                 await Promise.all([loadSales(), loadCategoryPopularity()]);
@@ -2279,9 +2423,7 @@
         }
 
         async function authedFetch(path, options = {}) {
-            const token = getToken();
-            if (!token) throw new Error("Not signed in");
-            const res = await fetch(`${SUPABASE_URL}${path}`, {
+            const doFetch = token => fetch(`${SUPABASE_URL}${path}`, {
                 ...options,
                 headers: {
                     apikey: SUPABASE_KEY,
@@ -2290,8 +2432,18 @@
                     ...(options.headers || {})
                 }
             });
+
+            let token = getToken();
+            if (!token) throw new Error("Not signed in");
+            let res = await doFetch(token);
             if (res.status === 401) {
-                localStorage.removeItem("nightbite_token");
+                const refreshed = await tryRefreshSession();
+                if (refreshed) {
+                    res = await doFetch(getToken());
+                }
+            }
+            if (res.status === 401) {
+                clearSession();
                 updateAdminUI();
                 renderGrid();
                 throw new Error("Session expired, please sign in again");
@@ -2517,7 +2669,7 @@
                     const effectiveUnitCost = entry.buyPrice * feeMultiplier;
                     const nextQty = oldQty + entry.qty;
                     const newMsp = nextQty > 0
-                        ? Math.round((((oldQty * oldMsp) + (entry.qty * effectiveUnitCost)) / nextQty) * 100) / 100
+                        ? Math.ceil(((oldQty * oldMsp) + (entry.qty * effectiveUnitCost)) / nextQty)
                         : 0;
 
                     await authedFetch(`/rest/v1/snacks?id=eq.${id}`, {
@@ -2626,71 +2778,190 @@
             openSnackModal(null);
         });
 
-        function openSellModal(item) {
-            sellingItem = item;
-            document.getElementById("sellTitle").textContent = `Sell ${item.name}`;
-            document.getElementById("sellMeta").textContent = `${item.quantity} in stock • MSP: ${formatPrice(item.buy_price || 0)} • MRP: ${formatPrice(item.mrp)}`;
-            const qtyInput = document.getElementById("sellQty");
-            const priceInput = document.getElementById("sellPriceInput");
-            qtyInput.max = item.quantity;
-            qtyInput.value = 1;
-            priceInput.value = item.sell_price;
+        const cartBar = document.getElementById("cartBar");
+        const cartBarSummary = document.getElementById("cartBarSummary");
+        const cartCheckoutList = document.getElementById("cartCheckoutList");
+
+        async function consumeSelf(item) {
+            if (item.quantity <= 0) return;
+            if (!confirm(`Mark 1 unit of "${item.name}" as self-consumed? (Won't be counted in sales.)`)) return;
+            try {
+                await authedFetch(`/rest/v1/snacks?id=eq.${item.id}`, {
+                    method: "PATCH",
+                    headers: { Prefer: "return=minimal" },
+                    body: JSON.stringify({
+                        quantity: Math.max(0, Number(item.quantity) - 1),
+                        updated_at: new Date().toISOString()
+                    })
+                });
+                await loadSnacks();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function changeCartQty(item, delta) {
+            const cur = sellCart.get(item.id) || { qty: 0, sellPrice: Number(item.sell_price || 0) };
+            const nextQty = Math.max(0, Math.min(Number(item.quantity), cur.qty + delta));
+            if (nextQty === 0) {
+                sellCart.delete(item.id);
+            } else {
+                sellCart.set(item.id, { qty: nextQty, sellPrice: cur.sellPrice });
+            }
+            updateCartBar();
+            renderGrid();
+        }
+
+        function updateCartBar() {
+            const show = isAdmin() && adminView === "stock" && !editMode && sellCart.size > 0;
+            cartBar.classList.toggle("visible", show);
+            if (!show) return;
+            let units = 0;
+            let total = 0;
+            for (const entry of sellCart.values()) {
+                units += entry.qty;
+                total += entry.qty * entry.sellPrice;
+            }
+            cartBarSummary.textContent = `${units} item${units === 1 ? "" : "s"} • ${formatPrice(total)}`;
+        }
+
+        document.getElementById("clearCartBtn").addEventListener("click", () => {
+            sellCart.clear();
+            updateCartBar();
+            renderGrid();
+        });
+
+        function updateCheckoutTotals() {
+            let units = 0;
+            let total = 0;
+            for (const entry of sellCart.values()) {
+                units += entry.qty;
+                total += entry.qty * entry.sellPrice;
+            }
+            document.getElementById("sellCountMeta").textContent = `${units} item${units === 1 ? "" : "s"}`;
+            document.getElementById("sellTotal").textContent = `Total: ${formatPrice(total)}`;
+        }
+
+        function renderCheckoutModal() {
+            cartCheckoutList.replaceChildren();
+            for (const [id, entry] of sellCart.entries()) {
+                const item = allSnacks.find(s => s.id === id);
+                if (!item) continue;
+
+                const row = document.createElement("div");
+                row.className = "restock-row";
+                const left = document.createElement("div");
+                const name = document.createElement("div");
+                name.style.fontWeight = "600";
+                name.textContent = item.name;
+                const meta = document.createElement("div");
+                meta.className = "sale-meta";
+                const mspStrong = document.createElement("strong");
+                mspStrong.style.color = "var(--text)";
+                mspStrong.textContent = formatPrice(Math.ceil(Number(item.buy_price || 0)));
+                const mrpStrong = document.createElement("strong");
+                mrpStrong.style.color = "var(--text)";
+                mrpStrong.textContent = formatPrice(item.mrp);
+                meta.append("MSP ", mspStrong, " • MRP ", mrpStrong);
+                left.append(name, meta);
+
+                const acts = document.createElement("div");
+                acts.className = "restock-actions";
+
+                const qtyInp = document.createElement("input");
+                qtyInp.type = "number";
+                qtyInp.min = "1";
+                qtyInp.max = item.quantity;
+                qtyInp.value = entry.qty;
+                qtyInp.style.width = "54px";
+                qtyInp.style.padding = "0.35rem 0.4rem";
+                qtyInp.style.textAlign = "center";
+
+                const priceInp = document.createElement("input");
+                priceInp.type = "number";
+                priceInp.step = "0.01";
+                priceInp.min = "0";
+                priceInp.value = entry.sellPrice;
+                priceInp.style.width = "68px";
+                priceInp.style.padding = "0.35rem 0.4rem";
+                priceInp.style.textAlign = "center";
+
+                const lineAmt = document.createElement("strong");
+                lineAmt.style.minWidth = "46px";
+                lineAmt.style.textAlign = "right";
+                lineAmt.textContent = formatPrice(entry.qty * entry.sellPrice);
+
+                const rmBtn = document.createElement("button");
+                rmBtn.className = "btn-danger";
+                rmBtn.type = "button";
+                rmBtn.textContent = "×";
+                rmBtn.onclick = () => {
+                    sellCart.delete(id);
+                    updateCartBar();
+                    renderGrid();
+                    if (sellCart.size === 0) {
+                        sellDialog.close();
+                    } else {
+                        renderCheckoutModal();
+                    }
+                };
+
+                const sync = () => {
+                    entry.qty = Math.max(1, Math.min(Number(item.quantity), Math.floor(Number(qtyInp.value || 1))));
+                    entry.sellPrice = Math.max(0, Number(priceInp.value || 0));
+                    lineAmt.textContent = formatPrice(entry.qty * entry.sellPrice);
+                    updateCheckoutTotals();
+                    updateCartBar();
+                };
+                qtyInp.addEventListener("input", sync);
+                priceInp.addEventListener("input", sync);
+
+                acts.append(qtyInp, priceInp, lineAmt, rmBtn);
+                row.append(left, acts);
+                cartCheckoutList.appendChild(row);
+            }
+            updateCheckoutTotals();
+        }
+
+        document.getElementById("proceedCartBtn").addEventListener("click", () => {
+            if (sellCart.size === 0) return;
             document.getElementById("sellError").textContent = "";
-            updateSellTotal();
+            renderCheckoutModal();
             sellDialog.showModal();
-        }
-
-        function updateSellTotal() {
-            if (!sellingItem) return;
-            const qty = Math.max(1, Math.min(sellingItem.quantity, Number(document.getElementById("sellQty").value || 1)));
-            const unitPrice = Math.max(0, Number(document.getElementById("sellPriceInput").value || 0));
-            document.getElementById("sellTotal").textContent = `Total: ${formatPrice(qty * unitPrice)}`;
-        }
-
-        document.getElementById("sellMinus").addEventListener("click", () => {
-            const inp = document.getElementById("sellQty");
-            inp.value = Math.max(1, Number(inp.value || 1) - 1);
-            updateSellTotal();
         });
 
-        document.getElementById("sellPlus").addEventListener("click", () => {
-            const inp = document.getElementById("sellQty");
-            const max = sellingItem ? sellingItem.quantity : 99;
-            inp.value = Math.min(max, Number(inp.value || 1) + 1);
-            updateSellTotal();
-        });
-
-        document.getElementById("sellQty").addEventListener("input", updateSellTotal);
-        document.getElementById("sellPriceInput").addEventListener("input", updateSellTotal);
         document.getElementById("sellCancel").addEventListener("click", () => sellDialog.close());
 
         document.getElementById("sellForm").addEventListener("submit", async e => {
             e.preventDefault();
-            if (!sellingItem) return;
-            const qty = Number(document.getElementById("sellQty").value || 1);
-            const chosenSellPrice = Math.max(0, Number(document.getElementById("sellPriceInput").value || 0));
+            if (sellCart.size === 0) return;
             const errEl = document.getElementById("sellError");
             const btn = document.getElementById("sellConfirm");
             errEl.textContent = "";
             btn.disabled = true;
             try {
-                const nextQty = Math.max(0, Number(sellingItem.quantity) - qty);
-                await authedFetch(`/rest/v1/snacks?id=eq.${sellingItem.id}`, {
-                    method: "PATCH",
-                    headers: { Prefer: "return=minimal" },
-                    body: JSON.stringify({ quantity: nextQty, updated_at: new Date().toISOString() })
-                });
-                await authedFetch("/rest/v1/sales", {
-                    method: "POST",
-                    headers: { Prefer: "return=minimal" },
-                    body: JSON.stringify({
-                        snack_id: sellingItem.id,
-                        snack_name: sellingItem.name,
-                        quantity: qty,
-                        buy_price: sellingItem.buy_price || 0,
-                        sell_price: chosenSellPrice
-                    })
-                });
+                for (const [id, entry] of sellCart.entries()) {
+                    const item = allSnacks.find(s => s.id === id);
+                    if (!item) continue;
+                    const nextQty = Math.max(0, Number(item.quantity) - entry.qty);
+                    await authedFetch(`/rest/v1/snacks?id=eq.${id}`, {
+                        method: "PATCH",
+                        headers: { Prefer: "return=minimal" },
+                        body: JSON.stringify({ quantity: nextQty, updated_at: new Date().toISOString() })
+                    });
+                    await authedFetch("/rest/v1/sales", {
+                        method: "POST",
+                        headers: { Prefer: "return=minimal" },
+                        body: JSON.stringify({
+                            snack_id: id,
+                            snack_name: item.name,
+                            quantity: entry.qty,
+                            buy_price: item.buy_price || 0,
+                            sell_price: entry.sellPrice
+                        })
+                    });
+                }
+                sellCart.clear();
                 sellDialog.close();
                 await loadSnacks();
             } catch (err) {
@@ -2735,8 +3006,9 @@
 
         adminBtn.addEventListener("click", () => {
             if (isAdmin()) {
-                localStorage.removeItem("nightbite_token");
+                clearSession();
                 allSales = [];
+                allExpenses = [];
                 updateAdminUI();
                 renderGrid();
             } else {
@@ -2765,6 +3037,7 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.msg || data.error_description || "Sign in failed");
                 localStorage.setItem("nightbite_token", data.access_token);
+                if (data.refresh_token) localStorage.setItem("nightbite_refresh", data.refresh_token);
                 loginDialog.close();
                 await loadSnacks();
             } catch (err) {

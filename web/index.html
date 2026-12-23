@@ -1355,9 +1355,9 @@
 
                 <div class="money-grid">
                     <div class="money-box rev"><span>Revenue</span><strong id="statRevenue">₹0</strong></div>
-                    <div class="money-box fee"><span>Order Expenses</span><strong id="statFees">₹0</strong></div>
+                    <div class="money-box cost"><span>Expenses (Sold)</span><strong id="statCost">₹0</strong></div>
                     <div class="money-box profit"><span>Net Profit</span><strong id="statEarnedProfit">₹0</strong></div>
-                    <div class="money-box cost"><span>Sold COGS</span><strong id="statCost">₹0</strong></div>
+                    <div class="money-box fee"><span>Restock Spend</span><strong id="statFees">₹0</strong></div>
                 </div>
 
                 <div class="volume-row">
@@ -1701,7 +1701,7 @@
             }
         }
 
-        function renderPlotChart(periodSales, periodExpenses) {
+        function renderPlotChart(periodSales) {
             revenueChart.replaceChildren();
             const buckets = new Map();
 
@@ -1718,13 +1718,7 @@
                     const cur = buckets.get(label) || { rev: 0, cost: 0, profit: 0 };
                     const q = Number(s.quantity);
                     cur.rev += q * Number(s.sell_price);
-                    buckets.set(label, cur);
-                }
-                for (const ex of periodExpenses) {
-                    const d = new Date(ex.incurred_at);
-                    const label = `${String(d.getHours()).padStart(2, "0")}:00`;
-                    const cur = buckets.get(label) || { rev: 0, cost: 0, profit: 0 };
-                    cur.cost += Number(ex.amount || 0);
+                    cur.cost += q * Number(s.buy_price || 0);
                     buckets.set(label, cur);
                 }
             } else {
@@ -1741,12 +1735,7 @@
                     const cur = buckets.get(day) || { rev: 0, cost: 0, profit: 0 };
                     const q = Number(s.quantity);
                     cur.rev += q * Number(s.sell_price);
-                    buckets.set(day, cur);
-                }
-                for (const ex of periodExpenses) {
-                    const day = toLocalDateStr(new Date(ex.incurred_at));
-                    const cur = buckets.get(day) || { rev: 0, cost: 0, profit: 0 };
-                    cur.cost += Number(ex.amount || 0);
+                    cur.cost += q * Number(s.buy_price || 0);
                     buckets.set(day, cur);
                 }
             }
@@ -1861,7 +1850,7 @@
                 const prod = document.createElement("div");
                 const name = document.createElement("div");
                 name.style.fontWeight = "600";
-                name.textContent = sale.snack_name;
+                name.textContent = sale.is_self ? `${sale.snack_name} (Self)` : sale.snack_name;
                 const time = document.createElement("div");
                 time.className = "sale-meta";
                 time.textContent = new Date(sale.sold_at).toLocaleString("en-US", { dateStyle: "short", timeStyle: "short", hour12: true });
@@ -1873,7 +1862,7 @@
 
                 const amt = document.createElement("strong");
                 amt.className = "tx-num";
-                amt.textContent = formatPrice(Number(sale.quantity) * Number(sale.sell_price));
+                amt.textContent = sale.is_self ? "Self" : formatPrice(Number(sale.quantity) * Number(sale.sell_price));
 
                 const undoBtn = document.createElement("button");
                 undoBtn.className = "btn-danger";
@@ -1956,25 +1945,25 @@
 
             if (signedIn) {
                 const value = allSnacks.reduce((sum, s) => sum + Number(s.quantity) * Number(s.sell_price), 0);
-                const periodSales = filterByPeriod(allSales, "sold_at");
+                const periodSales = filterByPeriod(allSales, "sold_at").filter(s => !s.is_self);
                 const periodExpenses = filterByPeriod(allExpenses, "incurred_at");
                 const soldCount = periodSales.reduce((sum, s) => sum + Number(s.quantity), 0);
                 const revenue = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.sell_price), 0);
-                const productCost = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.buy_price || 0), 0);
-                const orderExpenses = periodExpenses.reduce((sum, ex) => sum + Number(ex.amount || 0), 0);
-                const netProfit = revenue - orderExpenses;
+                const soldExpenses = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.buy_price || 0), 0);
+                const restockSpend = periodExpenses.reduce((sum, ex) => sum + Number(ex.amount || 0), 0);
+                const netProfit = revenue - soldExpenses;
 
                 document.getElementById("statRevenue").textContent = formatPrice(revenue);
-                document.getElementById("statCost").textContent = formatPrice(productCost);
-                document.getElementById("statFees").textContent = formatPrice(orderExpenses);
+                document.getElementById("statCost").textContent = formatPrice(soldExpenses);
+                document.getElementById("statFees").textContent = formatPrice(restockSpend);
                 document.getElementById("statEarnedProfit").textContent = formatPrice(netProfit);
                 document.getElementById("statSold").textContent = soldCount;
                 document.getElementById("statValue").textContent = formatPrice(value);
 
                 if (chartType === "bars") {
-                    renderBarsChart(revenue, orderExpenses, netProfit);
+                    renderBarsChart(revenue, soldExpenses, netProfit);
                 } else {
-                    renderPlotChart(periodSales, periodExpenses);
+                    renderPlotChart(periodSales);
                 }
                 renderTransactionHistory();
                 renderExpensesList();
@@ -2329,7 +2318,7 @@
                 return;
             }
             try {
-                const res = await authedFetch("/rest/v1/sales?select=id,snack_id,snack_name,quantity,buy_price,sell_price,sold_at&order=sold_at.desc");
+                const res = await authedFetch("/rest/v1/sales?select=id,snack_id,snack_name,quantity,buy_price,sell_price,is_self,sold_at&order=sold_at.desc");
                 allSales = await res.json();
             } catch {
                 allSales = [];
@@ -2792,6 +2781,18 @@
                     body: JSON.stringify({
                         quantity: Math.max(0, Number(item.quantity) - 1),
                         updated_at: new Date().toISOString()
+                    })
+                });
+                await authedFetch("/rest/v1/sales", {
+                    method: "POST",
+                    headers: { Prefer: "return=minimal" },
+                    body: JSON.stringify({
+                        snack_id: item.id,
+                        snack_name: item.name,
+                        quantity: 1,
+                        buy_price: item.buy_price || 0,
+                        sell_price: 0,
+                        is_self: true
                     })
                 });
                 await loadSnacks();

@@ -32,8 +32,12 @@ create table if not exists public.sales (
   quantity integer not null default 1 check (quantity > 0),
   buy_price numeric(10, 2) not null default 0,
   sell_price numeric(10, 2) not null default 0,
+  is_self boolean not null default false,
   sold_at timestamptz not null default now()
 );
+
+alter table public.sales
+  add column if not exists is_self boolean not null default false;
 
 -- 2b. Create expenses table for platform/delivery fees per restock order
 create table if not exists public.expenses (
@@ -112,6 +116,7 @@ as $$
          coalesce(sum(sa.quantity), 0)::bigint as units_sold
   from public.sales sa
   left join public.snacks sn on sn.id = sa.snack_id
+  where sa.is_self = false
   group by 1
   order by 2 desc;
 $$;

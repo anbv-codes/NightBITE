@@ -120,13 +120,37 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
     }
 
     .brand {
       display: flex;
       flex-direction: column;
       gap: 0.1rem;
+      flex-shrink: 0;
+    }
+
+    .brand-bridge {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .room-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .brand-wordmark {
@@ -181,6 +205,12 @@
     .icon-btn { width: 34px; font-size: 0.95rem; }
     .pill-btn { padding: 0 0.85rem; }
     .icon-btn:hover, .pill-btn:hover { border-color: var(--muted); }
+
+    .pill-btn.subtle-fill {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
 
     .dot {
       width: 6px;
@@ -242,6 +272,26 @@
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
+    }
+
+    .sort-select {
+      width: auto;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .group-heading {
+      grid-column: 1 / -1;
+      font-size: 0.78rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0.35rem 0 0.1rem;
+      border-bottom: 1px solid var(--border);
     }
 
     .container {
@@ -395,9 +445,11 @@
 
     .money-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 0.65rem;
     }
+
+    .money-box.fee { border-left-color: var(--out-dot); }
 
     .money-box {
       background: var(--tile);
@@ -529,10 +581,18 @@
       cursor: pointer;
     }
 
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
     .status-bar {
       font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 0.85rem;
     }
 
     /* Public 3-col mobile / 4-col desktop grid */
@@ -611,17 +671,27 @@
 
     .qty-corner {
       position: absolute;
-      top: 0.4rem;
-      right: 0.4rem;
+      top: 0.45rem;
+      right: 0.45rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.28rem;
-      padding: 0.18rem 0.48rem;
+      justify-content: center;
+      gap: 0.35rem;
+      height: 24px;
+      padding: 0 0.65rem;
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 0.76rem;
       font-weight: 750;
+      line-height: 1;
+      text-align: center;
       border: 1.5px solid #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .qty-corner span:last-child, .stock-badge span:last-child {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
     }
 
     .qty-corner.ok { background: var(--ok-bg); color: var(--ok); }
@@ -735,17 +805,22 @@
     .stock-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.38rem;
-      padding: 0.28rem 0.6rem;
+      height: 26px;
+      padding: 0 0.7rem;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 750;
+      line-height: 1;
+      text-align: center;
     }
 
     .stock-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
+      flex-shrink: 0;
     }
 
     .stock-badge.ok { background: var(--ok-bg); color: var(--ok); }
@@ -897,6 +972,37 @@
       background: #000;
     }
 
+    .barcode-confirm {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      background: var(--ok-bg);
+      color: var(--ok);
+      padding: 0.65rem 0.8rem;
+      border-radius: 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .barcode-confirm.active { display: flex; }
+
+    .fee-box {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .fee-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .fee-row input[type="number"] { width: 105px; }
+
     .img-tools {
       display: flex;
       align-items: center;
@@ -929,15 +1035,19 @@
       <div class="brand-row">
         <div class="brand">
           <img class="brand-wordmark" src="wordmark.png" alt="NightBITE">
-          <p>Hostel stash • Room 83</p>
+          <p>Midnight cravings, sorted.</p>
+        </div>
+        <div class="brand-bridge" aria-hidden="false">
+          <span class="brand-line"></span>
+          <span class="room-label">Room 83</span>
         </div>
         <div class="header-actions">
           <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark or light mode" title="Toggle theme">🌙</button>
-          <button class="pill-btn" id="adminBtn" type="button">Admin</button>
           <button class="pill-btn" id="refreshBtn" type="button">
             <span class="dot"></span>
             <span id="refreshLabel">Refresh</span>
           </button>
+          <button class="pill-btn subtle-fill" id="adminBtn" type="button">Admin</button>
         </div>
       </div>
 
@@ -954,35 +1064,42 @@
     <section class="admin-toolbar" id="adminToolbar">
       <div class="main-tabs" id="adminViewTabs" role="group" aria-label="Admin section">
         <button class="main-tab active" data-view="stock" type="button">Stock</button>
-        <button class="main-tab" data-view="sales" type="button">Sales</button>
+        <button class="main-tab" data-view="finance" type="button">Finance</button>
       </div>
       <button class="btn-primary" id="addNewStockBtn" type="button">+ Add New Stock</button>
     </section>
 
     <section class="sales-view" id="salesView">
-      <div class="panel-card">
-        <div class="admin-top">
-          <strong style="font-size:1.05rem;">Transaction History</strong>
-          <div class="history-controls">
-            <button class="icon-btn" id="prevDayBtn" type="button" aria-label="Previous day" title="Previous day">&lt;</button>
-            <input type="date" id="historyDate" aria-label="Filter by date">
-            <button class="icon-btn" id="nextDayBtn" type="button" aria-label="Next day" title="Next day">&gt;</button>
-            <button class="btn-secondary" id="allDatesBtn" type="button">All</button>
-            <button class="btn-danger" id="clearDayBtn" type="button">Clear Day</button>
+      <div style="display:flex;flex-direction:column;gap:1.15rem;">
+        <div class="panel-card">
+          <div class="admin-top">
+            <strong style="font-size:1.05rem;">Transaction History</strong>
+            <div class="history-controls">
+              <button class="icon-btn" id="prevDayBtn" type="button" aria-label="Previous day" title="Previous day">&lt;</button>
+              <input type="date" id="historyDate" aria-label="Filter by date">
+              <button class="icon-btn" id="nextDayBtn" type="button" aria-label="Next day" title="Next day">&gt;</button>
+              <button class="btn-secondary" id="allDatesBtn" type="button">All</button>
+              <button class="btn-danger" id="clearDayBtn" type="button">Clear Day</button>
+            </div>
           </div>
+          <div class="tx-header">
+            <span>Product</span>
+            <span class="tx-num">Qty</span>
+            <span class="tx-num">Amount</span>
+            <span class="tx-num">Action</span>
+          </div>
+          <div class="sales-list" id="salesList"></div>
         </div>
-        <div class="tx-header">
-          <span>Product</span>
-          <span class="tx-num">Qty</span>
-          <span class="tx-num">Amount</span>
-          <span class="tx-num">Action</span>
+
+        <div class="panel-card">
+          <strong style="font-size:1.05rem;">Platform & Order Fees</strong>
+          <div class="sales-list" id="expensesList"></div>
         </div>
-        <div class="sales-list" id="salesList"></div>
       </div>
 
       <div class="panel-card">
         <div class="admin-top">
-          <strong style="font-size:1.05rem;">Revenue & Cost</strong>
+          <strong style="font-size:1.05rem;">Revenue & Net Profit</strong>
           <div class="period-tabs" id="periodTabs" role="group" aria-label="Stats period">
             <button class="period-tab active" data-period="today" type="button">Today</button>
             <button class="period-tab" data-period="week" type="button">7D</button>
@@ -993,8 +1110,9 @@
 
         <div class="money-grid">
           <div class="money-box rev"><span>Revenue</span><strong id="statRevenue">₹0</strong></div>
-          <div class="money-box cost"><span>Cost</span><strong id="statCost">₹0</strong></div>
-          <div class="money-box profit"><span>Profit</span><strong id="statEarnedProfit">₹0</strong></div>
+          <div class="money-box profit"><span>Net Profit</span><strong id="statEarnedProfit">₹0</strong></div>
+          <div class="money-box cost"><span>Product Cost</span><strong id="statCost">₹0</strong></div>
+          <div class="money-box fee"><span>Platform Fees</span><strong id="statFees">₹0</strong></div>
         </div>
 
         <div class="volume-row">
@@ -1015,7 +1133,14 @@
     </section>
 
     <div id="stockView">
-      <div class="status-bar" id="statusBar">Loading live inventory...</div>
+      <div class="status-row">
+        <div class="status-bar" id="statusBar">Loading live inventory...</div>
+        <select id="sortSelect" class="sort-select" aria-label="Sort or group stock">
+          <option value="cat_group" selected>Group: Category</option>
+          <option value="qty_desc">Qty: High → Low</option>
+          <option value="qty_asc">Qty: Low → High</option>
+        </select>
+      </div>
       <section class="grid" id="snackGrid"></section>
     </div>
   </main>
@@ -1075,9 +1200,26 @@
         <video id="scannerVideo" playsinline muted></video>
         <button class="btn-secondary" type="button" id="stopScanBtn">Stop Camera</button>
       </div>
+      <div class="barcode-confirm" id="barcodeConfirm">
+        <span id="barcodeConfirmText"></span>
+        <div style="display:flex;align-items:center;gap:0.4rem;">
+          <input id="barcodeAddQty" type="number" min="1" value="1" style="width:68px;padding:0.35rem 0.5rem;">
+          <button class="btn-primary" type="button" id="barcodeConfirmBtn">Confirm Add</button>
+          <button class="btn-secondary" type="button" id="barcodeCancelBtn">Cancel</button>
+        </div>
+      </div>
       <div class="sale-meta" id="barcodeStatus"></div>
       <input id="restockSearch" type="search" placeholder="Search existing snacks to restock...">
       <div class="restock-list" id="restockList"></div>
+      <div class="fee-box">
+        <span class="sale-meta" style="font-weight:600;">Order Platform / Delivery Fee (optional)</span>
+        <div class="fee-row">
+          <input id="feeLabel" type="text" placeholder="e.g. Blinkit / Zepto order">
+          <input id="feeAmount" type="number" step="0.01" min="0" placeholder="₹ Fee">
+          <button class="btn-secondary" type="button" id="logFeeBtn">+ Log Fee</button>
+        </div>
+        <div class="sale-meta" id="feeStatus"></div>
+      </div>
       <div class="dialog-actions">
         <button class="btn-secondary" type="button" id="restockClose">Done</button>
       </div>
@@ -1157,19 +1299,24 @@
 
     let allSnacks = [];
     let allSales = [];
+    let allExpenses = [];
+    let categorySoldMap = new Map();
     let selectedCategory = "All";
+    let sortMode = "cat_group";
     let selectedPeriod = "today";
     let chartType = "bars";
     let adminView = "stock";
     let searchQuery = "";
     let editingId = null;
     let sellingItem = null;
+    let matchedBarcodeItem = null;
     const pendingSyncTimers = new Map();
 
     const snackGrid = document.getElementById("snackGrid");
     const categoryChips = document.getElementById("categoryChips");
     const statusBar = document.getElementById("statusBar");
     const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
     const refreshBtn = document.getElementById("refreshBtn");
     const refreshLabel = document.getElementById("refreshLabel");
     const themeBtn = document.getElementById("themeBtn");
@@ -1178,6 +1325,7 @@
     const salesView = document.getElementById("salesView");
     const stockView = document.getElementById("stockView");
     const salesList = document.getElementById("salesList");
+    const expensesList = document.getElementById("expensesList");
     const revenueChart = document.getElementById("revenueChart");
     const historyDate = document.getElementById("historyDate");
     const clearDayBtn = document.getElementById("clearDayBtn");
@@ -1232,8 +1380,8 @@
       return Number.isInteger(num) ? `₹${num}` : `₹${num.toFixed(2)}`;
     }
 
-    function filterSalesByPeriod(sales) {
-      if (selectedPeriod === "all") return sales;
+    function filterByPeriod(rows, dateField) {
+      if (selectedPeriod === "all") return rows;
       const now = new Date();
       let start;
       if (selectedPeriod === "today") {
@@ -1243,7 +1391,7 @@
       } else {
         start = new Date(now.getFullYear(), now.getMonth(), 1);
       }
-      return sales.filter(s => new Date(s.sold_at) >= start);
+      return rows.filter(r => new Date(r[dateField]) >= start);
     }
 
     function renderBarsChart(revenue, cost, profit) {
@@ -1274,7 +1422,7 @@
       }
     }
 
-    function renderPlotChart(periodSales) {
+    function renderPlotChart(periodSales, periodExpenses) {
       revenueChart.replaceChildren();
       const buckets = new Map();
 
@@ -1290,11 +1438,15 @@
           const label = `${String(d.getHours()).padStart(2, "0")}:00`;
           const cur = buckets.get(label) || { rev: 0, cost: 0, profit: 0 };
           const q = Number(s.quantity);
-          const r = q * Number(s.sell_price);
-          const c = q * Number(s.buy_price || 0);
-          cur.rev += r;
-          cur.cost += c;
-          cur.profit += (r - c);
+          cur.rev += q * Number(s.sell_price);
+          cur.cost += q * Number(s.buy_price || 0);
+          buckets.set(label, cur);
+        }
+        for (const ex of periodExpenses) {
+          const d = new Date(ex.incurred_at);
+          const label = `${String(d.getHours()).padStart(2, "0")}:00`;
+          const cur = buckets.get(label) || { rev: 0, cost: 0, profit: 0 };
+          cur.cost += Number(ex.amount || 0);
           buckets.set(label, cur);
         }
       } else {
@@ -1310,13 +1462,20 @@
           const day = toLocalDateStr(new Date(s.sold_at));
           const cur = buckets.get(day) || { rev: 0, cost: 0, profit: 0 };
           const q = Number(s.quantity);
-          const r = q * Number(s.sell_price);
-          const c = q * Number(s.buy_price || 0);
-          cur.rev += r;
-          cur.cost += c;
-          cur.profit += (r - c);
+          cur.rev += q * Number(s.sell_price);
+          cur.cost += q * Number(s.buy_price || 0);
           buckets.set(day, cur);
         }
+        for (const ex of periodExpenses) {
+          const day = toLocalDateStr(new Date(ex.incurred_at));
+          const cur = buckets.get(day) || { rev: 0, cost: 0, profit: 0 };
+          cur.cost += Number(ex.amount || 0);
+          buckets.set(day, cur);
+        }
+      }
+
+      for (const cur of buckets.values()) {
+        cur.profit = cur.rev - cur.cost;
       }
 
       const entries = [...buckets.entries()].sort(([a], [b]) => a.localeCompare(b));
@@ -1450,34 +1609,91 @@
       }
     }
 
+    function renderExpensesList() {
+      const chosenDate = historyDate.value;
+      const filtered = chosenDate
+        ? allExpenses.filter(ex => toLocalDateStr(new Date(ex.incurred_at)) === chosenDate)
+        : allExpenses;
+
+      expensesList.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "sale-meta";
+        empty.textContent = chosenDate ? `No platform fees logged on ${chosenDate}.` : "No platform fees logged yet.";
+        expensesList.appendChild(empty);
+        return;
+      }
+
+      for (const ex of filtered.slice(0, 20)) {
+        const row = document.createElement("div");
+        row.className = "tx-row";
+        row.style.gridTemplateColumns = "1fr 78px 58px";
+
+        const left = document.createElement("div");
+        const name = document.createElement("div");
+        name.style.fontWeight = "600";
+        name.textContent = ex.label || "Platform Fee";
+        const time = document.createElement("div");
+        time.className = "sale-meta";
+        time.textContent = new Date(ex.incurred_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+        left.append(name, time);
+
+        const amt = document.createElement("strong");
+        amt.className = "tx-num";
+        amt.textContent = formatPrice(ex.amount);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-danger";
+        delBtn.type = "button";
+        delBtn.textContent = "Del";
+        delBtn.onclick = async () => {
+          if (!confirm("Delete this fee entry?")) return;
+          try {
+            await authedFetch(`/rest/v1/expenses?id=eq.${ex.id}`, { method: "DELETE" });
+            await loadSnacks();
+          } catch (err) {
+            alert(err.message);
+          }
+        };
+
+        row.append(left, amt, delBtn);
+        expensesList.appendChild(row);
+      }
+    }
+
     function updateAdminUI() {
       const signedIn = isAdmin();
       if (!signedIn) adminView = "stock";
       adminToolbar.classList.toggle("visible", signedIn);
-      salesView.classList.toggle("visible", signedIn && adminView === "sales");
-      stockView.style.display = (signedIn && adminView === "sales") ? "none" : "block";
+      salesView.classList.toggle("visible", signedIn && adminView === "finance");
+      stockView.style.display = (signedIn && adminView === "finance") ? "none" : "block";
       adminBtn.textContent = signedIn ? "Sign Out" : "Admin";
 
       if (signedIn) {
         const value = allSnacks.reduce((sum, s) => sum + Number(s.quantity) * Number(s.sell_price), 0);
-        const periodSales = filterSalesByPeriod(allSales);
+        const periodSales = filterByPeriod(allSales, "sold_at");
+        const periodExpenses = filterByPeriod(allExpenses, "incurred_at");
         const soldCount = periodSales.reduce((sum, s) => sum + Number(s.quantity), 0);
         const revenue = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.sell_price), 0);
-        const cost = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.buy_price || 0), 0);
-        const earnedProfit = revenue - cost;
+        const productCost = periodSales.reduce((sum, s) => sum + Number(s.quantity) * Number(s.buy_price || 0), 0);
+        const fees = periodExpenses.reduce((sum, ex) => sum + Number(ex.amount || 0), 0);
+        const totalCost = productCost + fees;
+        const netProfit = revenue - totalCost;
 
         document.getElementById("statRevenue").textContent = formatPrice(revenue);
-        document.getElementById("statCost").textContent = formatPrice(cost);
-        document.getElementById("statEarnedProfit").textContent = formatPrice(earnedProfit);
+        document.getElementById("statCost").textContent = formatPrice(productCost);
+        document.getElementById("statFees").textContent = formatPrice(fees);
+        document.getElementById("statEarnedProfit").textContent = formatPrice(netProfit);
         document.getElementById("statSold").textContent = soldCount;
         document.getElementById("statValue").textContent = formatPrice(value);
 
         if (chartType === "bars") {
-          renderBarsChart(revenue, cost, earnedProfit);
+          renderBarsChart(revenue, totalCost, netProfit);
         } else {
-          renderPlotChart(periodSales);
+          renderPlotChart(periodSales, periodExpenses);
         }
         renderTransactionHistory();
+        renderExpensesList();
         if (restockDialog.open) renderRestockList();
       }
     }
@@ -1511,14 +1727,19 @@
       base.setDate(base.getDate() + deltaDays);
       historyDate.value = toLocalDateStr(base);
       renderTransactionHistory();
+      renderExpensesList();
     }
 
     document.getElementById("prevDayBtn").addEventListener("click", () => shiftHistoryDate(-1));
     document.getElementById("nextDayBtn").addEventListener("click", () => shiftHistoryDate(1));
-    historyDate.addEventListener("change", renderTransactionHistory);
+    historyDate.addEventListener("change", () => {
+      renderTransactionHistory();
+      renderExpensesList();
+    });
     document.getElementById("allDatesBtn").addEventListener("click", () => {
       historyDate.value = "";
       renderTransactionHistory();
+      renderExpensesList();
     });
 
     clearDayBtn.addEventListener("click", async () => {
@@ -1537,7 +1758,9 @@
     });
 
     function renderCategories() {
-      const categories = ["All", ...new Set(allSnacks.map(s => s.category || "Snacks"))];
+      const uniqueCats = [...new Set(allSnacks.map(s => s.category || "Snacks"))];
+      uniqueCats.sort((a, b) => (categorySoldMap.get(b) || 0) - (categorySoldMap.get(a) || 0) || a.localeCompare(b));
+      const categories = ["All", ...uniqueCats];
       categoryChips.replaceChildren();
       for (const cat of categories) {
         const btn = document.createElement("button");
@@ -1561,6 +1784,19 @@
         return catMatch && textMatch;
       });
 
+      filtered.sort((a, b) => {
+        if (sortMode === "qty_asc") {
+          return Number(a.quantity) - Number(b.quantity) || a.name.localeCompare(b.name);
+        }
+        if (sortMode === "cat_group") {
+          const catA = a.category || "Snacks";
+          const catB = b.category || "Snacks";
+          const soldDiff = (categorySoldMap.get(catB) || 0) - (categorySoldMap.get(catA) || 0);
+          return soldDiff || catA.localeCompare(catB) || Number(b.quantity) - Number(a.quantity) || a.name.localeCompare(b.name);
+        }
+        return Number(b.quantity) - Number(a.quantity) || a.name.localeCompare(b.name);
+      });
+
       const adminMode = isAdmin();
       snackGrid.className = adminMode ? "grid admin-list" : "grid";
       snackGrid.replaceChildren();
@@ -1573,9 +1809,17 @@
         return;
       }
 
+      let lastGroup = null;
       for (const item of filtered) {
         const isOut = item.quantity <= 0;
         const catName = item.category || "Snacks";
+        if (sortMode === "cat_group" && catName !== lastGroup) {
+          lastGroup = catName;
+          const heading = document.createElement("div");
+          heading.className = "group-heading";
+          heading.textContent = catName;
+          snackGrid.appendChild(heading);
+        }
         const icon = CATEGORY_ICONS[catName] || "🛒";
         const mrpNum = Number(item.mrp);
         const sellNum = Number(item.sell_price);
@@ -1752,6 +1996,7 @@
     async function loadSales() {
       if (!isAdmin()) {
         allSales = [];
+        allExpenses = [];
         return;
       }
       try {
@@ -1760,6 +2005,25 @@
       } catch {
         allSales = [];
       }
+      try {
+        const res = await authedFetch("/rest/v1/expenses?select=id,label,amount,incurred_at&order=incurred_at.desc");
+        allExpenses = await res.json();
+      } catch {
+        allExpenses = [];
+      }
+    }
+
+    async function loadCategoryPopularity() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_category_sales_order`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: "{}"
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        categorySoldMap = new Map(rows.map(r => [r.category, Number(r.units_sold || 0)]));
+      } catch {}
     }
 
     async function loadSnacks() {
@@ -1776,7 +2040,7 @@
         const res = await fetch(url, { headers });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         allSnacks = await res.json();
-        await loadSales();
+        await Promise.all([loadSales(), loadCategoryPopularity()]);
 
         const availableCount = allSnacks.filter(s => s.quantity > 0).length;
         const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -1901,20 +2165,72 @@
       scannerBox.classList.remove("active");
     }
 
+    const barcodeConfirm = document.getElementById("barcodeConfirm");
+    const barcodeConfirmText = document.getElementById("barcodeConfirmText");
+    const barcodeAddQty = document.getElementById("barcodeAddQty");
+    const feeLabel = document.getElementById("feeLabel");
+    const feeAmount = document.getElementById("feeAmount");
+    const feeStatus = document.getElementById("feeStatus");
+
+    function clearBarcodeMatch() {
+      matchedBarcodeItem = null;
+      barcodeConfirm.classList.remove("active");
+    }
+
     function handleBarcode(rawCode) {
       const code = rawCode.trim();
       if (!code) return;
+      clearBarcodeMatch();
       const existing = allSnacks.find(s => s.barcode && s.barcode.trim() === code);
       if (existing) {
-        adjustStockDebounced(existing, 1);
-        barcodeStatus.textContent = `Added +1 to ${existing.name} (now ${existing.quantity} in stock)`;
-        barcodeInput.value = "";
+        matchedBarcodeItem = existing;
+        barcodeConfirmText.textContent = `Match found: ${existing.name} (${existing.quantity} in stock). Add quantity?`;
+        barcodeAddQty.value = 1;
+        barcodeConfirm.classList.add("active");
+        barcodeStatus.textContent = "";
       } else {
         stopCameraScanner();
         restockDialog.close();
         openSnackModal(null, code);
       }
     }
+
+    document.getElementById("barcodeConfirmBtn").addEventListener("click", () => {
+      if (!matchedBarcodeItem) return;
+      const qty = Math.max(1, Number(barcodeAddQty.value || 1));
+      adjustStockDebounced(matchedBarcodeItem, qty);
+      barcodeStatus.textContent = `Added +${qty} to ${matchedBarcodeItem.name} (now ${matchedBarcodeItem.quantity} in stock).`;
+      barcodeInput.value = "";
+      clearBarcodeMatch();
+    });
+
+    document.getElementById("barcodeCancelBtn").addEventListener("click", () => {
+      clearBarcodeMatch();
+      barcodeStatus.textContent = "Cancelled.";
+    });
+
+    document.getElementById("logFeeBtn").addEventListener("click", async () => {
+      const amount = Number(feeAmount.value || 0);
+      if (amount <= 0) {
+        feeStatus.textContent = "Enter a fee amount > 0.";
+        return;
+      }
+      const label = feeLabel.value.trim() || "Platform Fee";
+      feeStatus.textContent = "Saving fee...";
+      try {
+        await authedFetch("/rest/v1/expenses", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ label, amount })
+        });
+        feeLabel.value = "";
+        feeAmount.value = "";
+        feeStatus.textContent = `Logged ${formatPrice(amount)} (${label}).`;
+        await loadSnacks();
+      } catch (err) {
+        feeStatus.textContent = err.message;
+      }
+    });
 
     document.getElementById("barcodeLookupBtn").addEventListener("click", () => {
       handleBarcode(barcodeInput.value);
@@ -1972,6 +2288,8 @@
       restockSearch.value = "";
       barcodeInput.value = "";
       barcodeStatus.textContent = "";
+      feeStatus.textContent = "";
+      clearBarcodeMatch();
       stopCameraScanner();
       renderRestockList();
       restockDialog.showModal();
@@ -2248,6 +2566,10 @@
 
     searchInput.addEventListener("input", e => {
       searchQuery = e.target.value;
+      renderGrid();
+    });
+    sortSelect.addEventListener("change", e => {
+      sortMode = e.target.value;
       renderGrid();
     });
     refreshBtn.addEventListener("click", loadSnacks);

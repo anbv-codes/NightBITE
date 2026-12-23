@@ -10,11 +10,19 @@ create table if not exists public.snacks (
   sell_price numeric(10, 2) not null default 0,
   mrp numeric(10, 2) not null default 0,
   image_url text,
+  barcode text,
   updated_at timestamptz not null default now()
 );
 
 alter table public.snacks
   add column if not exists image_url text;
+
+alter table public.snacks
+  add column if not exists barcode text;
+
+create index if not exists idx_snacks_barcode
+  on public.snacks (barcode)
+  where barcode is not null;
 
 -- 2. Create sales log table for periodic revenue & profit stats
 create table if not exists public.sales (
